@@ -59,11 +59,15 @@
   .card .ch { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; }
   .card .cap { color: var(--muted); font-size: 12px; margin-top: 4px; }
   .card canvas { height: 38px; margin-top: 8px; }
-  .card .rm { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: var(--muted); padding: 2px 6px; font-size: 16px; display: none; }
-  .card:hover .rm { display: block; }
+  .card .rm { position: absolute; bottom: 8px; right: 8px; z-index: 2; background: rgba(255,92,92,.12); border: 1px solid rgba(255,92,92,.45); color: #ff8a8a; border-radius: 8px; padding: 4px 10px; font-size: 13px; line-height: 1.2; display: none; }
+  .card:hover .rm, .card.sel .rm { display: block; }
+  @media (hover: none) { .card .rm { display: block; } }
   .card .err { color: var(--down); font-size: 12px; margin-top: 6px; }
   .up { color: var(--up); } .down { color: var(--down); }
   .flash-up { animation: fu .9s; } .flash-down { animation: fd .9s; }
+  @keyframes found { 0%,100% { box-shadow: 0 0 0 0 rgba(240,168,58,0); } 30%,70% { box-shadow: 0 0 0 4px rgba(240,168,58,.9); } }
+  .card.found { animation: found 1.2s ease 2; }
+  .addmsg { font-size: 13px; color: var(--mut, #8b98a8); width: 100%; }
   @keyframes fu { 0% { background: rgba(47,191,113,.25); } 100% { background: transparent; } }
   @keyframes fd { 0% { background: rgba(255,92,92,.25); } 100% { background: transparent; } }
   @media (prefers-reduced-motion: reduce) { .flash-up, .flash-down, .dot.live { animation: none; } }
@@ -83,7 +87,13 @@
   .tablewrap { overflow-x: auto; }
   td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
   details summary { cursor: pointer; color: var(--muted); margin-top: 14px; }
-  .mainnav { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px; position: sticky; top: 8px; z-index: 5; }
+  .topbar { position: sticky; top: 8px; z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+  .mainnav { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+  .searchbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .searchbar.hidden { display: none; }
+  .searchbar input { flex: 1 1 180px; min-width: 0; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 16px; }
+  .searchbar .addmsg { flex: 1 1 100%; }
+  .searchbar .addmsg:empty { display: none; }
   .mainnav { overflow-x: auto; }
   .mainnav button { flex: 1; white-space: nowrap; background: transparent; color: var(--muted); font-weight: 600; padding: 10px 8px; border-radius: 10px; }
   .mainnav button[aria-selected="true"] { background: linear-gradient(135deg, #f0a83a, #ffcf7a); color: #1a1205; box-shadow: 0 4px 18px rgba(240,168,58,.35); }
@@ -152,6 +162,7 @@
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Brak połączenia</span></div>
   </header>
 
+  <div class="topbar">
   <nav class="mainnav hidden" id="mainNav" role="tablist" aria-label="Widok">
     <button type="button" role="tab" data-view="rynek" aria-selected="true">📈 Rynek</button>
     <button type="button" role="tab" data-view="demo" aria-selected="false">💼 Konto demo</button>
@@ -159,6 +170,14 @@
     <button type="button" role="tab" data-view="strategie" aria-selected="false">🧪 Strategie</button>
     <button type="button" role="tab" data-view="analityk" aria-selected="false">🤖 Analityk KI</button>
   </nav>
+  <div class="searchbar hidden" id="searchBar" role="search">
+    <span aria-hidden="true">🔍</span>
+    <input type="search" id="addInput" list="symList" placeholder="Szukaj spółki…" autocomplete="off" autocapitalize="characters" enterkeyhint="search" aria-label="Szukaj spółki">
+    <datalist id="symList"></datalist>
+    <button class="ghost" id="addBtn" type="button" title="Dodaj nowy symbol do listy">＋ Dodaj</button>
+    <span class="addmsg" id="addMsg" aria-live="polite"></span>
+  </div>
+  </div>
 
   <section class="panel" id="keyPanel">
     <h2>Klucz API Finnhub</h2>
@@ -403,8 +422,6 @@
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
       <h2 style="margin:0;font-size:17px">Obserwowane spółki</h2>
       <div class="row">
-        <input type="text" id="addInput" placeholder="Symbol, np. ORCL" style="width:170px">
-        <button class="ghost" id="addBtn">Dodaj</button>
         <select id="sortSel" style="background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit">
           <option value="cap">Sortuj: kapitalizacja</option>
           <option value="chg">Sortuj: zmiana dnia</option>
@@ -440,7 +457,7 @@
   // Kategorie (kolejność = kolejność zakładek). Krypto i złoto z Binance, reszta z Finnhub.
   const CATS = [
     ['tech', 'Technologia i AI', ['ANT','NVDA','MSFT','AAPL','GOOGL','AMZN','META','AVGO','TSLA','TSM','ASML','SAP']],
-    ['oil', 'Ropa i gaz', ['XOM','CVX','SHEL','TTE','COP','BP','E','ORLNY']],
+    ['oil', 'Ropa i gaz', ['XOM','CVX','SHEL','TTE','COP','BP','E']],
     ['power', 'Energetyka i przemysł', ['NEE','CEG','VST','GEV','CCJ','FSLR','ETN','SIEGY','SMERY']],
     ['fin', 'Finanse i inne', ['SPY','BRK.B','BLK','LLY','WMT']],
     ['china', 'Chiny', ['TCEHY','BABA','PDD','JD','BIDU','NTES','XIACY','BYDDY']],
@@ -458,7 +475,7 @@
     SOL: { pair: 'SOLUSDT', name: 'Solana' }, TRX: { pair: 'TRXUSDT', name: 'TRON' }
   };
   const NO_CAP = { SLV: true, SPY: true };
-  const NAME_OVERRIDE = { SPY: 'S&P 500 – fundusz SPDR (ETF, punkt odniesienia)', SLV: 'Srebro – iShares Silver Trust (ETF)', ORLNY: 'ORLEN S.A. (ADR)' };
+  const NAME_OVERRIDE = { SPY: 'S&P 500 – fundusz SPDR (ETF, punkt odniesienia)', SLV: 'Srebro – iShares Silver Trust (ETF)' };
   const isCrypto = (x) => Object.prototype.hasOwnProperty.call(CRYPTO, x);
   const BINANCE = 'https://api.binance.com/api/v3';
   const LS = { key: 'ng_key', list: 'ng_list', prof: 'ng_profiles', sel: 'ng_sel', sort: 'ng_sort', ver: 'ng_ver',
@@ -486,6 +503,7 @@
   if (ls.get(LS.ver, 1) < 4) { if (!list.includes('SPY')) list.push('SPY'); ls.set(LS.list, list); }
   if (ls.get(LS.ver, 1) < 3) { ADDED_V3.forEach((s) => { if (!list.includes(s)) list.push(s); }); ls.set(LS.list, list); ls.set(LS.ver, 3); }
   if (ls.get(LS.ver, 1) < 4) ls.set(LS.ver, 4);
+  if (ls.get(LS.ver, 1) < 5) { list = list.filter((x) => x !== 'ORLNY' && x !== 'ORLEN'); ls.set(LS.list, list); ls.set(LS.ver, 5); }
   let catFilter = ls.get('ng_cat', 'all');
   let view = ls.get('ng_view', 'rynek');
   let profiles = ls.get(LS.prof, {});
@@ -503,20 +521,23 @@
   }
 
   // Darmowy plan Finnhub: 60 zapytań/min – trzymamy się 55/min
-  const callTimes = [];
+  // Ten sam klucz na telefonie i komputerze dzieli limit – po 429 zwalniamy na 5 minut
+  const callTimes = []; let slowUntil = 0, pauseUntil = 0;
   async function throttle(prio) {
-    const limit = prio ? 58 : 48;   // pierwszeństwo dla wiadomości i akcji użytkownika
     for (;;) {
       const now = Date.now();
+      if (now < pauseUntil) { await sleep(pauseUntil - now + 50); continue; }
+      const limit = now < slowUntil ? (prio ? 30 : 22) : (prio ? 58 : 48);   // pierwszeństwo dla wiadomości i akcji użytkownika
       while (callTimes.length && now - callTimes[0] > 60000) callTimes.shift();
       if (callTimes.length < limit) { callTimes.push(now); return; }
       await sleep(60000 - (now - callTimes[0]) + 50);
     }
   }
-  async function api(path, prio) {
+  async function api(path, prio, tries = 0) {
     await throttle(prio);
     const url = API + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(key);
     const r = await fetch(url);
+    if (r.status === 429 && tries < 2) { const now = Date.now(); slowUntil = now + 300000; pauseUntil = Math.max(pauseUntil, now + 12000); return api(path, prio, tries + 1); }
     if (r.status === 401) throw new Error('Nieprawidłowy klucz API (401).');
     if (r.status === 403) throw new Error('Brak dostępu w darmowym planie (403).');
     if (r.status === 429) throw new Error('Przekroczony limit zapytań (429).');
@@ -535,7 +556,10 @@
       st.pc = q.pc; st.o = q.o; st.h = q.h; st.l = q.l;
       if (!st.wsPrice) { st.price = q.c; st.t = q.t ? q.t * 1000 : Date.now(); }
       if (st.price) pushHist(s, st.t || Date.now(), st.price);
-    } catch (e) { st.quoteOk = false; st.note = e.message; if (/401/.test(e.message)) throw e; }
+    } catch (e) {
+      if (/429/.test(e.message)) { if (st.quoteOk !== true) st.quoteOk = null; st.note = 'Chwilowo za dużo zapytań (ten sam klucz na kilku urządzeniach?) – ponowię za minutę.'; return; }
+      st.quoteOk = false; st.note = e.message; if (/401/.test(e.message)) throw e;
+    }
   }
 
   async function loadProfile(s, force) {
@@ -552,7 +576,7 @@
         profiles[s] = { name: p.name, shares: p.shareOutstanding, at: Date.now() };
       } else { st.profOk = false; profiles[s] = { name: null, shares: null, at: Date.now() }; }
       ls.set(LS.prof, profiles);
-    } catch (e) { st.profOk = false; if (!st.note) st.note = e.message; }
+    } catch (e) { if (/429/.test(e.message)) { st.profOk = null; return; } st.profOk = false; if (!st.note) st.note = e.message; }
   }
 
   async function loadCrypto() {
@@ -648,7 +672,7 @@
   // ADR: ile akcji spółki przypada na 1 kwit notowany w USA (Finnhub podaje liczbę akcji spółki)
   // Źródła: raporty 20-F/SEC, komunikaty banków depozytariuszy (sprawdzone 28.12.2026). null = przelicznik niepewny → bez kapitalizacji.
   const ADR_RATIO = { TSM: 5, BABA: 8, PDD: 4, JD: 2, BIDU: 8, NTES: 5, XIACY: 5, BYDDY: null,
-                      SHEL: 2, BP: 6, E: 2, SIEGY: 0.5, SMERY: 0.2, ORLNY: 0.5 };
+                      SHEL: 2, BP: 6, E: 2, SIEGY: 0.5, SMERY: 0.2 };
   function capOf(st) {
     if (!st.shares || !st.price) return null;
     const sym = Object.keys(state).find((k) => state[k] === st);
@@ -717,7 +741,7 @@
     let el = document.querySelector('.card[data-s="' + CSS.escape(s) + '"]');
     if (el) return el;
     el = document.createElement('div'); el.className = 'card'; el.dataset.s = s; el.tabIndex = 0;
-    el.innerHTML = '<button class="rm" title="Usuń">×</button><div class="top"><span class="sym"></span><span class="ch"></span></div><div class="nm"></div><div class="px"></div><div class="cap"></div><canvas></canvas><div class="err"></div>';
+    el.innerHTML = '<button class="rm" type="button" title="Usuń z listy" aria-label="Usuń ' + s + ' z listy">✕ Usuń</button><div class="top"><span class="sym"></span><span class="ch"></span></div><div class="nm"></div><div class="px"></div><div class="cap"></div><canvas></canvas><div class="err"></div>';
     el.querySelector('.sym').textContent = s;
     el.addEventListener('click', (e) => {
       if (e.target.classList.contains('rm')) { removeSymbol(s); return; }
@@ -778,7 +802,7 @@
     $('testSummary').textContent = done ? `Działa ${ok} z ${list.length} spółek.` : 'Sprawdzam każdą spółkę…';
   }
 
-  function renderAll() { renderTabs(); renderGrid(); renderHero(); renderTest(); fillSymSelect(); renderDemo(); renderAcademy(); }
+  function renderAll() { fillSymList(); renderTabs(); renderGrid(); renderHero(); renderTest(); fillSymSelect(); renderDemo(); renderAcademy(); }
 
   // ---------- konto demo ----------
   const DEMO_START = 100000;
@@ -1550,7 +1574,7 @@
   // ---------- akcje ----------
   async function start() {
     $('keyPanel').classList.add('hidden');
-    ['mainNav', 'heroPanel', 'demoPanel', 'gridSection', 'testPanel', 'tools', 'academyPanel', 'thermoPanel', 'exercisePanel', 'lessonsPanel', 'aiPanel', 'askPanel', 'newsPanel', 'aiSetPanel', 'lessonsAiPanel', 'stratPanel', 'liveStratPanel', 'btPanel'].forEach((id) => $(id).classList.remove('hidden'));
+    ['mainNav', 'searchBar', 'heroPanel', 'demoPanel', 'gridSection', 'testPanel', 'tools', 'academyPanel', 'thermoPanel', 'exercisePanel', 'lessonsPanel', 'aiPanel', 'askPanel', 'newsPanel', 'aiSetPanel', 'lessonsAiPanel', 'stratPanel', 'liveStratPanel', 'btPanel'].forEach((id) => $(id).classList.remove('hidden'));
     setView(view);
     setStatus('', 'Łączę…');
     list.forEach((s) => S(s));
@@ -1565,19 +1589,64 @@
     pollTimer = setInterval(() => loadAll(false).then(() => { checkAllRules(); snapshotEquity(); renderDemo(); runLiveStrats(); }).catch(() => {}), 60000);
   }
 
+  // Szukaj: symbol lub fragment nazwy → przejdź do spółki; nieznany symbol → dodaj
+  const normTxt = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+  const ALIAS = { siemens: 'SIEGY', 'siemens energy': 'SMERY', energy: 'SMERY', zloto: 'ZŁOTO', gold: 'ZŁOTO', srebro: 'SLV', silver: 'SLV', bitcoin: 'BTC', ethereum: 'ETH', eter: 'ETH', solana: 'SOL', ripple: 'XRP', tron: 'TRX', binance: 'BNB', anthropic: 'ANT', nvidia: 'NVDA', microsoft: 'MSFT', apple: 'AAPL', google: 'GOOGL', alphabet: 'GOOGL', amazon: 'AMZN', facebook: 'META', meta: 'META', tesla: 'TSLA', tsmc: 'TSM', berkshire: 'BRK.B', blackrock: 'BLK', 'sp500': 'SPY', 's&p': 'SPY', 's&p 500': 'SPY', tencent: 'TCEHY', alibaba: 'BABA', xiaomi: 'XIACY', byd: 'BYDDY', shell: 'SHEL', exxon: 'XOM', chevron: 'CVX', total: 'TTE', eni: 'E', cameco: 'CCJ', 'first solar': 'FSLR', walmart: 'WMT', 'eli lilly': 'LLY', lilly: 'LLY' };
+  function findSym(q) {
+    const u = q.trim().toUpperCase(); if (!u) return null;
+    const al = ALIAS[normTxt(q.trim())]; if (al && list.includes(al)) return al;
+    const bySym = list.find((x) => x === u || x.replace('.', '') === u.replace('.', '')); if (bySym) return bySym;
+    const n = normTxt(q.trim()); if (n.length < 2) return null;
+    const hits = list.filter((x) => normTxt(S(x).name).includes(n) || normTxt(x).startsWith(n));
+    return hits.length ? hits.sort((a, b) => normTxt(S(a).name).indexOf(n) - normTxt(S(b).name).indexOf(n))[0] : null;
+  }
+  function fillSymList() {
+    const dl = $('symList'); if (!dl) return; dl.replaceChildren();
+    list.forEach((x) => { const o = document.createElement('option'); o.value = x; o.label = S(x).name || x; o.textContent = S(x).name || ''; dl.appendChild(o); });
+  }
+  function goToSym(s) {
+    if (view !== 'rynek') setView('rynek');
+    if (catFilter !== 'all' && catOf(s) !== catFilter) { catFilter = 'all'; ls.set('ng_cat', 'all'); renderTabs(); renderGrid(); }
+    selected = s; ls.set(LS.sel, s);
+    document.querySelectorAll('.card').forEach((c) => c.classList.toggle('sel', c.dataset.s === s)); renderHero();
+    const el = cardEl(s); el.classList.remove('found'); void el.offsetWidth; el.classList.add('found');
+    const y = $('heroPanel').getBoundingClientRect().top + scrollY - document.querySelector('.topbar').offsetHeight - 16;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    clearTimeout(goToSym.t); goToSym.t = setTimeout(() => { if ($('addMsg').textContent.startsWith('→')) $('addMsg').textContent = ''; }, 4000);
+    $('addMsg').textContent = '→ ' + s + (S(s).name ? ' · ' + S(s).name : '');
+    $('addInput').value = ''; $('addInput').blur();
+  }
+  function searchSym() {
+    const q = $('addInput').value; if (!q.trim()) return;
+    const found = findSym(q); if (found) { goToSym(found); return; }
+    $('addMsg').textContent = /^[A-Za-z0-9.\-]{1,12}$/.test(q.trim())
+      ? 'Nie ma „' + q.trim().toUpperCase() + '” na liście. Jeśli to symbol giełdowy, kliknij „＋ Dodaj”.'
+      : 'Nie znalazłem „' + q.trim() + '”. Wpisz symbol giełdowy (np. ORCL) i kliknij „＋ Dodaj”.';
+  }
   async function addSymbol() {
-    const s = $('addInput').value.trim().toUpperCase();
-    if (!s || list.includes(s)) return;
+    const q = $('addInput').value; if (!q.trim()) return;
+    const found = findSym(q); if (found) { goToSym(found); return; }
+    const s = q.trim().toUpperCase();
+    if (!/^[A-Z0-9.\-]{1,12}$/.test(s)) { $('addMsg').textContent = 'To nie wygląda na symbol giełdowy. Wpisz np. ORCL.'; return; }
     if (list.filter((x) => !isCrypto(x)).length >= 50) { alert('Darmowy plan Finnhub pozwala na maksymalnie 50 spółek na żywo.'); return; }
     list.push(s); ls.set(LS.list, list); $('addInput').value = '';
-    S(s); renderAll();
+    S(s); renderAll(); goToSym(s); $('addMsg').textContent = '＋ Dodano ' + s + ' – ładuję kurs…';
     await loadQuote(s); await loadProfile(s, true);
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'subscribe', symbol: s }));
     renderAll();
+    $('addMsg').textContent = S(s).price == null ? 'Dodano ' + s + ', ale Finnhub nie zwraca dla niego notowań – sprawdź symbol (możesz go usunąć krzyżykiem).' : '＋ Dodano ' + s + (S(s).name ? ' · ' + S(s).name : '');
+    if (selected === s) renderHero();
   }
 
+  let lastRemoved = null;
   function removeSymbol(s) {
+    lastRemoved = { s, i: list.indexOf(s) };
     list = list.filter((x) => x !== s); ls.set(LS.list, list);
+    const el = document.querySelector('.card[data-s="' + CSS.escape(s) + '"]'); if (el) el.remove();
+    const m = $('addMsg'); m.replaceChildren('Usunięto ' + s + '. ');
+    const u = document.createElement('button'); u.type = 'button'; u.className = 'ghost'; u.textContent = 'Cofnij'; u.style.padding = '2px 10px';
+    u.onclick = () => { if (!lastRemoved || list.includes(lastRemoved.s)) return; list.splice(lastRemoved.i, 0, lastRemoved.s); ls.set(LS.list, list); m.textContent = ''; S(lastRemoved.s); if (isCrypto(lastRemoved.s)) connectBinance(); else { loadQuote(lastRemoved.s).then(renderAll); if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'subscribe', symbol: lastRemoved.s })); } renderAll(); lastRemoved = null; };
+    m.appendChild(u);
     if (isCrypto(s)) connectBinance();
     else if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'unsubscribe', symbol: s }));
     if (selected === s) { selected = list[0]; ls.set(LS.sel, selected); }
@@ -1623,7 +1692,8 @@
     if (!window.confirm('Skasować konto demo i zacząć od nowa z kapitałem ' + usd(start) + '?')) return;
     demo = newDemo(start); saveDemo(); tMsg('Nowe konto demo: ' + usd(start) + ' gotówki.', 'up'); renderDemo();
   };
-  $('addInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') addSymbol(); });
+  $('addInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchSym(); } });
+  $('addInput').addEventListener('input', (e) => { const v = e.target.value.trim().toUpperCase(); if (e.inputType === 'insertReplacementText' || (!e.inputType && list.includes(v))) searchSym(); else if (!v) $('addMsg').textContent = ''; });
   $('sortSel').value = sortBy;
   $('sortSel').onchange = () => { sortBy = $('sortSel').value; ls.set(LS.sort, sortBy); renderGrid(); };
   window.addEventListener('resize', () => { renderGrid(); bigChart(); eqChart(); drawGauge(true); if (view === 'strategie') { renderLiveStrats(); if (window._btLast) drawBt(); } });
