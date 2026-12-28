@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notowania giełdowe</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c232d; --line: #2a3340;
+    --fg: #e6edf3; --muted: #8b98a8; --up: #2fbf71; --down: #ff5c5c; --accent: #f0a83a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  .sub { margin: 4px 0 0; color: var(--muted); }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.live { background: var(--up); box-shadow: 0 0 0 0 rgba(47,191,113,.6); animation: pulse 2s infinite; }
+  .dot.off { background: var(--down); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47,191,113,.6); } 70% { box-shadow: 0 0 0 8px rgba(47,191,113,0); } 100% { box-shadow: 0 0 0 0 rgba(47,191,113,0); } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .panel h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  input[type=text], input[type=password] { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font: inherit; min-width: 0; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { background: var(--accent); color: #1a1205; border: 0; border-radius: 8px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); font-weight: 500; }
+  button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .hidden { display: none !important; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+  .hero-name { color: var(--muted); font-size: 14px; margin: 0; }
+  .hero-price { font-size: 52px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 4px 0; line-height: 1.05; transition: color .4s; }
+  .hero-chg { font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 16px; }
+  .kpi { background: var(--panel2); border-radius: 10px; padding: 10px 12px; }
+  .kpi b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--muted); font-size: 12px; }
+  .chartbox { position: relative; min-height: 240px; }
+  canvas { width: 100%; height: 240px; display: block; }
+  .chart-title { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; cursor: pointer; transition: border-color .2s, transform .15s; position: relative; }
+  .card:hover { border-color: var(--accent); }
+  .card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .card .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card .sym { font-weight: 700; letter-spacing: .02em; }
+  .card .nm { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .px { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 6px 0 2px; }
+  .card .ch { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; }
+  .card .cap { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .card canvas { height: 38px; margin-top: 8px; }
+  .card .rm { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: var(--muted); padding: 2px 6px; font-size: 16px; display: none; }
+  .card:hover .rm { display: block; }
+  .card .err { color: var(--down); font-size: 12px; margin-top: 6px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .flash-up { animation: fu .9s; } .flash-down { animation: fd .9s; }
+  @keyframes fu { 0% { background: rgba(47,191,113,.25); } 100% { background: transparent; } }
+  @keyframes fd { 0% { background: rgba(255,92,92,.25); } 100% { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .flash-up, .flash-down, .dot.live { animation: none; } }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .ok { color: var(--up); font-weight: 600; } .bad { color: var(--down); font-weight: 600; } .wait { color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Notowania giełdowe</h1>
+      <p class="sub">Anthropic i światowi giganci – kursy na żywo z Finnhub</p>
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Brak połączenia</span></div>
+  </header>
+
+  <section class="panel" id="keyPanel">
+    <h2>Klucz API Finnhub</h2>
+    <div class="row">
+      <input type="password" id="keyInput" placeholder="Wklej tutaj swój klucz z finnhub.io" style="flex:1 1 320px" autocomplete="off">
+      <button id="keySave">Zapisz i połącz</button>
+      <button class="ghost" id="keyShow" type="button">Pokaż</button>
+    </div>
+    <p class="hint">Klucz zostaje zapisany tylko w tej przeglądarce na Twoim komputerze. Darmowy klucz znajdziesz po zalogowaniu na finnhub.io w panelu „Dashboard”.</p>
+  </section>
+
+  <section class="panel hidden" id="heroPanel">
+    <div class="hero">
+      <div>
+        <p class="hero-name" id="heroName">—</p>
+        <div class="hero-price" id="heroPrice">—</div>
+        <div class="hero-chg" id="heroChg">—</div>
+        <div class="kpis">
+          <div class="kpi"><span>Otwarcie</span><b id="kOpen">—</b></div>
+          <div class="kpi"><span>Maks. dnia</span><b id="kHigh">—</b></div>
+          <div class="kpi"><span>Min. dnia</span><b id="kLow">—</b></div>
+          <div class="kpi"><span>Poprzednie zamknięcie</span><b id="kPrev">—</b></div>
+          <div class="kpi"><span>Kapitalizacja</span><b id="kCap">—</b></div>
+          <div class="kpi"><span>Ostatnia transakcja</span><b id="kTime">—</b></div>
+        </div>
+      </div>
+      <div>
+        <p class="chart-title" id="chartTitle">Kurs od otwarcia tej strony</p>
+        <div class="chartbox"><canvas id="bigChart" role="img" aria-label="Wykres kursu wybranej spółki od otwarcia strony"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hidden" id="gridSection">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0;font-size:17px">Obserwowane spółki</h2>
+      <div class="row">
+        <input type="text" id="addInput" placeholder="Symbol, np. ORCL" style="width:170px">
+        <button class="ghost" id="addBtn">Dodaj</button>
+        <select id="sortSel" style="background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit">
+          <option value="cap">Sortuj: kapitalizacja</option>
+          <option value="chg">Sortuj: zmiana dnia</option>
+          <option value="sym">Sortuj: symbol</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="panel hidden" id="testPanel">
+    <h2>Test połączenia</h2>
+    <p class="hint" id="testSummary" style="margin:0 0 10px">Sprawdzam każdą spółkę…</p>
+    <table>
+      <thead><tr><th>Symbol</th><th>Notowanie</th><th>Profil firmy</th><th>Uwagi</th></tr></thead>
+      <tbody id="testBody"></tbody>
+    </table>
+  </section>
+
+  <div class="row hidden" id="tools">
+    <button class="ghost" id="changeKey">Zmień klucz</button>
+    <button class="ghost" id="toggleTest">Pokaż / ukryj test</button>
+    <button class="ghost" id="resetList">Przywróć domyślną listę</button>
+  </div>
+
+  <footer>Dane: Finnhub (darmowy plan, użytek prywatny). Ceny z WebSocket na żywo, uzupełniane co 60 s. To podgląd rynku, nie rekomendacja inwestycyjna.</footer>
+</div>
+
+<script>
+(() => {
+  const DEFAULT = ['ANT','NVDA','MSFT','AAPL','GOOGL','AMZN','META','AVGO','TSLA','TSM','BRK.B','LLY','WMT','ASML','SAP','TCEHY'];
+  const LS = { key: 'ng_key', list: 'ng_list', prof: 'ng_profiles', sel: 'ng_sel', sort: 'ng_sort' };
+  const API = 'https://finnhub.io/api/v1';
+  const $ = (id) => document.getElementById(id);
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const fmtNum = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPct = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+  const num = (v) => (v == null || !isFinite(v) ? '—' : fmtNum.format(v));
+  const pct = (v) => (v == null || !isFinite(v) ? '—' : fmtPct.format(v) + '%');
+  const cap = (mlnUsd) => {
+    if (!mlnUsd || !isFinite(mlnUsd)) return '—';
+    if (mlnUsd >= 1e6) return fmtNum.format(mlnUsd / 1e6) + ' bln USD';
+    return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }).format(mlnUsd / 1e3) + ' mld USD';
+  };
+  const time = (ms) => (ms ? new Date(ms).toLocaleTimeString('pl-PL') : '—');
+
+  let key = ls.get(LS.key, '');
+  let list = ls.get(LS.list, DEFAULT.slice());
+  let profiles = ls.get(LS.prof, {});
+  let selected = ls.get(LS.sel, 'ANT');
+  let sortBy = ls.get(LS.sort, 'cap');
+  const state = {};          // symbol -> {price, pc, o, h, l, t, quoteOk, profOk, note, hist: [[t,p]]}
+  let ws = null, wsRetry = 0, pollTimer = null;
+
+  const S = (s) => (state[s] ||= { hist: [], note: '' });
+
+  // ---------- połączenie / status ----------
+  function setStatus(kind, text) {
+    $('dot').className = 'dot' + (kind === 'live' ? ' live' : kind === 'off' ? ' off' : '');
+    $('statusText').textContent = text;
+  }
+
+  async function api(path) {
+    const url = API + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(key);
+    const r = await fetch(url);
+    if (r.status === 401) throw new Error('Nieprawidłowy klucz API (401).');
+    if (r.status === 403) throw new Error('Brak dostępu w darmowym planie (403).');
+    if (r.status === 429) throw new Error('Przekroczony limit zapytań (429).');
+    if (!r.ok) throw new Error('Błąd ' + r.status);
+    return r.json();
+  }
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+  async function loadQuote(s) {
+    const st = S(s);
+    try {
+      const q = await api('/quote?symbol=' + encodeURIComponent(s));
+      if (!q || (!q.c && !q.pc)) { st.quoteOk = false; st.note = 'Finnhub nie zwraca notowań dla tego symbolu.'; return; }
+      st.quoteOk = true; st.note = '';
+      st.pc = q.pc; st.o = q.o; st.h = q.h; st.l = q.l;
+      if (!st.wsPrice) { st.price = q.c; st.t = q.t ? q.t * 1000 : Date.now(); }
+      if (st.price) pushHist(s, st.t || Date.now(), st.price);
+    } catch (e) { st.quoteOk = false; st.note = e.message; if (/401/.test(e.message)) throw e; }
+  }
+
+  async function loadProfile(s, force) {
+    const st = S(s);
+    const c = profiles[s];
+    if (!force && c && Date.now() - c.at < 24 * 3600e3) { st.profOk = !!c.name; st.name = c.name; st.shares = c.shares; return; }
+    try {
+      const p = await api('/stock/profile2?symbol=' + encodeURIComponent(s));
+      if (p && p.name) {
+        st.profOk = true; st.name = p.name; st.shares = p.shareOutstanding;
+        profiles[s] = { name: p.name, shares: p.shareOutstanding, at: Date.now() };
+      } else { st.profOk = false; profiles[s] = { name: null, shares: null, at: Date.now() }; }
+      ls.set(LS.prof, profiles);
+    } catch (e) { st.profOk = false; if (!st.note) st.note = e.message; }
+  }
+
+  async function loadAll(withProfiles) {
+    for (const s of list) {
+      await loadQuote(s);
+      if (withProfiles) await loadProfile(s);
+      await sleep(120);
+    }
+    renderAll();
+  }
+
+  function pushHist(s, t, p) {
+    const h = S(s).hist;
+    if (h.length && h[h.length - 1][0] === t) h[h.length - 1][1] = p; else h.push([t, p]);
+    if (h.length > 3000) h.splice(0, h.length - 3000);
+  }
+
+  function connectWS() {
+    if (ws) { try { ws.close(); } catch (e) {} }
+    ws = new WebSocket('wss://ws.finnhub.io?token=' + encodeURIComponent(key));
+    ws.onopen = () => {
+      wsRetry = 0;
+      list.forEach((s) => ws.send(JSON.stringify({ type: 'subscribe', symbol: s })));
+      setStatus('live', 'Na żywo');
+    };
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type !== 'trade' || !Array.isArray(m.data)) return;
+      const last = {};
+      for (const d of m.data) last[d.s] = d;
+      for (const s in last) {
+        if (!state[s]) continue;
+        const st = state[s], d = last[s];
+        const prev = st.price;
+        st.price = d.p; st.t = d.t; st.wsPrice = true;
+        if (st.h != null && d.p > st.h) st.h = d.p;
+        if (st.l != null && d.p < st.l) st.l = d.p;
+        pushHist(s, d.t, d.p);
+        renderCard(s, prev);
+        if (s === selected) renderHero();
+      }
+    };
+    ws.onclose = () => {
+      setStatus('off', 'Połączenie przerwane – ponawiam…');
+      const delay = Math.min(30000, 2000 * 2 ** wsRetry++);
+      setTimeout(() => { if (key) connectWS(); }, delay);
+    };
+    ws.onerror = () => {};
+  }
+
+  // ---------- rysowanie ----------
+  function chgOf(st) { return st.price != null && st.pc ? ((st.price - st.pc) / st.pc) * 100 : null; }
+  // ADR: ile akcji spółki przypada na 1 kwit notowany w USA (Finnhub podaje liczbę akcji spółki)
+  const ADR_RATIO = { TSM: 5 };
+  function capOf(st) {
+    if (!st.shares || !st.price) return null;
+    const sym = Object.keys(state).find((k) => state[k] === st);
+    return (st.shares / (ADR_RATIO[sym] || 1)) * st.price;
+  }
+
+  function sparkline(cv, hist, color) {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr); c.clearRect(0, 0, w, h);
+    if (hist.length < 2) return;
+    const ps = hist.map((x) => x[1]); const lo = Math.min(...ps), hi = Math.max(...ps); const span = hi - lo || 1;
+    const t0 = hist[0][0], t1 = hist[hist.length - 1][0]; const ts = t1 - t0 || 1;
+    c.strokeStyle = color; c.lineWidth = 1.6; c.beginPath();
+    hist.forEach(([t, p], i) => { const x = ((t - t0) / ts) * (w - 2) + 1; const y = h - 2 - ((p - lo) / span) * (h - 4); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.stroke();
+  }
+
+  function bigChart() {
+    const cv = $('bigChart'); const st = S(selected); const hist = st.hist;
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    const dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr); c.clearRect(0, 0, w, h);
+    c.font = '12px "Segoe UI", system-ui, sans-serif';
+    if (hist.length < 2) { c.fillStyle = '#8b98a8'; c.fillText('Wykres pojawi się po kolejnych transakcjach (w godzinach sesji).', 8, h / 2); return; }
+    const ps = hist.map((x) => x[1]); let lo = Math.min(...ps, st.pc || Infinity), hi = Math.max(...ps, st.pc || -Infinity);
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const labelW = Math.max(c.measureText(num(hi)).width, c.measureText(num(lo)).width) + 10;
+    const L = labelW, R = w - 8, T = 8, B = h - 22;
+    const t0 = hist[0][0], t1 = hist[hist.length - 1][0]; const ts = t1 - t0 || 1;
+    const X = (t) => L + ((t - t0) / ts) * (R - L); const Y = (p) => B - ((p - lo) / (hi - lo)) * (B - T);
+    c.strokeStyle = '#2a3340'; c.fillStyle = '#8b98a8'; c.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) { const p = lo + ((hi - lo) * i) / 4; const y = Y(p); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.fillText(num(p), 2, y + 4); }
+    c.fillText(time(t0), L, h - 5); const tl = time(t1); c.fillText(tl, R - c.measureText(tl).width, h - 5);
+    if (st.pc) { c.setLineDash([4, 4]); c.strokeStyle = '#8b98a8'; c.beginPath(); c.moveTo(L, Y(st.pc)); c.lineTo(R, Y(st.pc)); c.stroke(); c.setLineDash([]); }
+    const color = (chgOf(st) ?? 0) >= 0 ? '#2fbf71' : '#ff5c5c';
+    c.strokeStyle = color; c.lineWidth = 2; c.beginPath();
+    hist.forEach(([t, p], i) => (i ? c.lineTo(X(t), Y(p)) : c.moveTo(X(t), Y(p)))); c.stroke();
+  }
+
+  function renderHero() {
+    const st = S(selected); const ch = chgOf(st);
+    $('heroName').textContent = (st.name || selected) + ' · ' + selected;
+    $('heroPrice').textContent = st.price != null ? num(st.price) + ' USD' : '—';
+    const chEl = $('heroChg');
+    chEl.textContent = st.price != null && st.pc ? (st.price - st.pc >= 0 ? '+' : '') + num(st.price - st.pc) + ' USD (' + pct(ch) + ')' : '—';
+    chEl.className = 'hero-chg ' + (ch > 0 ? 'up' : ch < 0 ? 'down' : '');
+    $('kOpen').textContent = num(st.o); $('kHigh').textContent = num(st.h); $('kLow').textContent = num(st.l);
+    $('kPrev').textContent = num(st.pc); $('kCap').textContent = cap(capOf(st)); $('kTime').textContent = time(st.t);
+    $('chartTitle').textContent = 'Kurs ' + selected + ' od otwarcia tej strony (przerywana linia: poprzednie zamknięcie)';
+    bigChart();
+  }
+
+  function sortedList() {
+    const l = list.slice();
+    if (sortBy === 'sym') l.sort();
+    else if (sortBy === 'chg') l.sort((a, b) => (chgOf(S(b)) ?? -1e9) - (chgOf(S(a)) ?? -1e9));
+    else l.sort((a, b) => (capOf(S(b)) ?? -1) - (capOf(S(a)) ?? -1));
+    return l;
+  }
+
+  function cardEl(s) {
+    let el = document.querySelector('.card[data-s="' + CSS.escape(s) + '"]');
+    if (el) return el;
+    el = document.createElement('div'); el.className = 'card'; el.dataset.s = s; el.tabIndex = 0;
+    el.innerHTML = '<button class="rm" title="Usuń">×</button><div class="top"><span class="sym"></span><span class="ch"></span></div><div class="nm"></div><div class="px"></div><div class="cap"></div><canvas></canvas><div class="err"></div>';
+    el.querySelector('.sym').textContent = s;
+    el.addEventListener('click', (e) => {
+      if (e.target.classList.contains('rm')) { removeSymbol(s); return; }
+      selected = s; ls.set(LS.sel, s); document.querySelectorAll('.card').forEach((c) => c.classList.toggle('sel', c.dataset.s === s)); renderHero();
+    });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.click(); });
+    return el;
+  }
+
+  function renderCard(s, prevPrice) {
+    const st = S(s); const el = cardEl(s); const ch = chgOf(st);
+    el.classList.toggle('sel', s === selected);
+    el.querySelector('.nm').textContent = st.name || '';
+    el.querySelector('.px').textContent = st.price != null ? num(st.price) : '—';
+    const chEl = el.querySelector('.ch'); chEl.textContent = pct(ch); chEl.className = 'ch ' + (ch > 0 ? 'up' : ch < 0 ? 'down' : '');
+    el.querySelector('.cap').textContent = 'Kapitalizacja: ' + cap(capOf(st));
+    el.querySelector('.err').textContent = st.quoteOk === false ? st.note : '';
+    sparkline(el.querySelector('canvas'), st.hist, (ch ?? 0) >= 0 ? '#2fbf71' : '#ff5c5c');
+    if (prevPrice != null && st.price !== prevPrice && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const px = el.querySelector('.px'); px.classList.remove('flash-up', 'flash-down'); void px.offsetWidth;
+      px.classList.add(st.price > prevPrice ? 'flash-up' : 'flash-down');
+    }
+  }
+
+  function renderGrid() {
+    const g = $('grid'); const order = sortedList();
+    order.forEach((s) => { const el = cardEl(s); g.appendChild(el); renderCard(s); });
+    [...g.children].forEach((c) => { if (!list.includes(c.dataset.s)) c.remove(); });
+  }
+
+  function renderTest() {
+    const tb = $('testBody'); tb.replaceChildren(); let ok = 0;
+    list.forEach((s) => {
+      const st = S(s); const tr = document.createElement('tr');
+      const cell = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); };
+      cell(s);
+      cell(st.quoteOk == null ? 'sprawdzam…' : st.quoteOk ? '✓ działa' : '✗ brak', st.quoteOk == null ? 'wait' : st.quoteOk ? 'ok' : 'bad');
+      cell(st.profOk == null ? 'sprawdzam…' : st.profOk ? '✓ ' + (st.name || '') : '✗ brak (bez kapitalizacji)', st.profOk == null ? 'wait' : st.profOk ? 'ok' : 'bad');
+      cell(st.note || '');
+      if (st.quoteOk) ok++;
+      tb.appendChild(tr);
+    });
+    const done = list.every((s) => S(s).quoteOk != null);
+    $('testSummary').textContent = done ? `Działa ${ok} z ${list.length} spółek.` : 'Sprawdzam każdą spółkę…';
+  }
+
+  function renderAll() { renderGrid(); renderHero(); renderTest(); }
+
+  // ---------- akcje ----------
+  async function start() {
+    $('keyPanel').classList.add('hidden');
+    ['heroPanel', 'gridSection', 'testPanel', 'tools'].forEach((id) => $(id).classList.remove('hidden'));
+    setStatus('', 'Łączę…');
+    list.forEach((s) => S(s));
+    renderAll();
+    try { await loadAll(true); }
+    catch (e) { setStatus('off', e.message); $('keyPanel').classList.remove('hidden'); renderTest(); return; }
+    connectWS();
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => loadAll(false).catch(() => {}), 60000);
+  }
+
+  async function addSymbol() {
+    const s = $('addInput').value.trim().toUpperCase();
+    if (!s || list.includes(s)) return;
+    if (list.length >= 50) { alert('Darmowy plan Finnhub pozwala na maksymalnie 50 spółek na żywo.'); return; }
+    list.push(s); ls.set(LS.list, list); $('addInput').value = '';
+    S(s); renderAll();
+    await loadQuote(s); await loadProfile(s, true);
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'subscribe', symbol: s }));
+    renderAll();
+  }
+
+  function removeSymbol(s) {
+    list = list.filter((x) => x !== s); ls.set(LS.list, list);
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'unsubscribe', symbol: s }));
+    if (selected === s) { selected = list[0]; ls.set(LS.sel, selected); }
+    renderAll();
+  }
+
+  $('keySave').onclick = () => { const v = $('keyInput').value.trim(); if (!v) return; key = v; ls.set(LS.key, key); $('keyInput').value = ''; start(); };
+  $('keyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('keySave').click(); });
+  $('keyShow').onclick = () => { const i = $('keyInput'); i.type = i.type === 'password' ? 'text' : 'password'; };
+  $('changeKey').onclick = () => { $('keyPanel').classList.toggle('hidden'); $('keyInput').focus(); };
+  $('toggleTest').onclick = () => $('testPanel').classList.toggle('hidden');
+  $('resetList').onclick = () => { list = DEFAULT.slice(); ls.set(LS.list, list); location.reload(); };
+  $('addBtn').onclick = addSymbol;
+  $('addInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') addSymbol(); });
+  $('sortSel').value = sortBy;
+  $('sortSel').onchange = () => { sortBy = $('sortSel').value; ls.set(LS.sort, sortBy); renderGrid(); };
+  window.addEventListener('resize', () => { renderGrid(); bigChart(); });
+
+  if (!list.includes(selected)) selected = list[0];
+  if (key) start(); else setStatus('', 'Wpisz klucz API, aby zacząć');
+})();
+</script>
+</body>
+</html>
