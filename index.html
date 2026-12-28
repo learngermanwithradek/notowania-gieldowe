@@ -124,6 +124,18 @@
   @media (prefers-reduced-motion: reduce) { .report > * { animation: none; } }
   .scan { height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #f0a83a, #2fbf71, transparent); background-size: 200% 100%; animation: scan 1.2s linear infinite; margin-top: 10px; }
   @keyframes scan { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .chat { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .bubble { max-width: 85%; padding: 10px 14px; border-radius: 14px; line-height: 1.55; font-size: 14px; animation: rin .35s both; }
+  .bubble.me { align-self: flex-end; background: linear-gradient(135deg, #f0a83a, #ffcf7a); color: #1a1205; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+  .bubble.ai { align-self: flex-start; background: var(--panel2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .bubble.ai h3 { font-size: 14px; margin: 8px 0 4px; color: var(--accent); }
+  .bubble.ai p { margin: 4px 0; } .bubble.ai ul { margin: 4px 0; padding-left: 18px; }
+  .bubble.sys { align-self: center; background: transparent; color: var(--muted); font-size: 12px; padding: 2px 8px; }
+  .ordercard { border: 1px solid rgba(240,168,58,.5); background: rgba(240,168,58,.07); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+  .ordercard table { font-size: 13px; } .ordercard .row { margin-top: 8px; }
+  .chatbar { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
+  .chatbar textarea { flex: 1; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; resize: vertical; }
+  #micBtn.rec { background: var(--down); color: #fff; border-color: var(--down); }
   .news li { margin: 6px 0; } .news a { color: #9ecbff; text-decoration: none; } .news a:hover { text-decoration: underline; }
   .news .meta { color: var(--muted); font-size: 12px; }
   .warnbox { border: 1px solid rgba(240,168,58,.45); background: rgba(240,168,58,.08); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #f3d9a8; margin-top: 10px; }
@@ -189,6 +201,7 @@
       <div class="kpi"><span>Gotówka</span><b id="dCash">—</b></div>
       <div class="kpi"><span>Wartość akcji</span><b id="dInv">—</b></div>
       <div class="kpi"><span>Kapitał startowy</span><b id="dStart">—</b></div>
+      <div class="kpi"><span>Zapłacone prowizje</span><b id="dFees">—</b></div>
     </div>
     <div class="trade">
       <label>Spółka<select id="tSym"></select></label>
@@ -217,9 +230,20 @@
     <details>
       <summary>Historia transakcji i ustawienia konta</summary>
       <div class="tablewrap"><table style="margin-top:10px">
-        <thead><tr><th>Data</th><th>Typ</th><th>Spółka</th><th class="r">Liczba</th><th class="r">Cena</th><th class="r">Wartość</th><th>Powód</th></tr></thead>
+        <thead><tr><th>Data</th><th>Typ</th><th>Spółka</th><th class="r">Liczba</th><th class="r">Cena</th><th class="r">Wartość</th><th class="r">Prowizja</th><th>Powód</th></tr></thead>
         <tbody id="txBody"></tbody>
       </table></div>
+      <h2 style="margin:16px 0 6px;font-size:15px">Prowizje i koszty transakcji</h2>
+      <div class="rules">
+        <label>Akcje: opłata za zlecenie (USD)<input type="number" id="fStFlat" min="0" step="any"></label>
+        <label>Akcje: prowizja (% wartości)<input type="number" id="fStPct" min="0" step="any"></label>
+        <label>Akcje: spread / poślizg (%)<input type="number" id="fStSpr" min="0" step="any"></label>
+        <label>Krypto i złoto: opłata za zlecenie (USD)<input type="number" id="fCrFlat" min="0" step="any"></label>
+        <label>Krypto i złoto: prowizja (%)<input type="number" id="fCrPct" min="0" step="any"></label>
+        <label>Krypto i złoto: spread / poślizg (%)<input type="number" id="fCrSpr" min="0" step="any"></label>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="ghost" id="fSave" type="button">Zapisz prowizje</button><button class="ghost" id="fReset" type="button">Przywróć domyślne</button></div>
+      <p class="hint">Domyślnie: akcje jak u neobrokera typu Trade Republic – ok. 1 € za każde zlecenie (liczone jako 1 USD) plus założony spread 0,1%; krypto jak na giełdzie Binance – 0,1% za kupno i sprzedaż plus założony spread 0,05%. Spread to różnica między ceną kupna a sprzedaży – jego wielkość to założenie, ustaw ją wg swojego brokera. Prowizje płacisz przy kupnie i przy sprzedaży, także przy automatycznym stop lossie.</p>
       <div class="row" style="margin-top:14px">
         <input type="number" id="dNewStart" min="100" step="100" placeholder="Kapitał startowy, np. 100000" style="width:240px">
         <button class="ghost" id="dReset">Zacznij od nowa</button>
@@ -287,11 +311,19 @@
   </section>
 
   <section class="panel hidden" id="askPanel" data-view="analityk">
-    <h2>💬 Zapytaj analityka</h2>
-    <div class="rules ex" style="grid-template-columns:1fr"><label>Twoje pytanie (analityk widzi aktualne kursy, wiadomości i Twoje konto demo)<textarea id="askQ" placeholder="np. Dlaczego spółki energetyczne dziś rosną? Czy mój stop loss na NVDA ma sens?"></textarea></label></div>
-    <div class="row" style="margin-top:10px"><button id="askBtn">Zapytaj</button><span class="msg" id="askMsg" style="margin:0"></span></div>
-    <div id="askScan" class="scan hidden"></div>
-    <div class="report" id="askOut"></div>
+    <h2>💬 Czat z analitykiem</h2>
+    <p class="hint" style="margin-top:0">Pytaj o rynek albo wydawaj polecenia, np. „kup NVDA za 5000 USD ze stop lossem 8%”, „sprzedaj połowę BTC”, „ustaw trailing 10% na wszystkie pozycje”. Polecenia wykonują się wyłącznie na koncie demo.</p>
+    <div class="chat" id="chatBox" aria-live="polite"></div>
+    <div class="chatbar">
+      <textarea id="chatIn" rows="2" placeholder="Napisz wiadomość… (Enter = wyślij, Shift+Enter = nowa linia)"></textarea>
+      <button class="ghost" id="micBtn" type="button" title="Mów do analityka">🎤</button>
+      <button id="chatSend" type="button">Wyślij</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="autoExec"> wykonuj polecenia od razu, bez mojego potwierdzenia</label>
+      <button class="ghost" id="chatClear" type="button">Wyczyść czat</button>
+      <span class="msg" id="askMsg" style="margin:0"></span>
+    </div>
   </section>
 
   <section class="panel hidden" id="newsPanel" data-view="analityk">
@@ -720,18 +752,38 @@
 
   const numIn = (id) => { const v = parseFloat(($(id).value || '').replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
 
+  // Prowizje: opłata stała + % wartości; spread przesuwa cenę wykonania (kupno drożej, sprzedaż taniej)
+  const FEES_DEFAULT = { st: { flat: 1, pct: 0, spr: 0.1 }, cr: { flat: 0, pct: 0.1, spr: 0.05 } };
+  let fees = ls.get('ng_fees', FEES_DEFAULT);
+  function costOf(side, s, qty) {
+    const f = isCrypto(s) ? fees.cr : fees.st; const mid = S(s).price;
+    const px = mid * (side === 'buy' ? 1 + f.spr / 200 : 1 - f.spr / 200);
+    const value = qty * px; const fee = f.flat + value * f.pct / 100;
+    return { px, value, fee, total: side === 'buy' ? value + fee : value - fee };
+  }
+  function renderFees() {
+    $('fStFlat').value = fees.st.flat; $('fStPct').value = fees.st.pct; $('fStSpr').value = fees.st.spr;
+    $('fCrFlat').value = fees.cr.flat; $('fCrPct').value = fees.cr.pct; $('fCrSpr').value = fees.cr.spr;
+  }
+  function saveFees() {
+    const g = (id) => { const v = parseFloat(($(id).value || '0').replace(',', '.')); return isFinite(v) && v >= 0 ? v : 0; };
+    fees = { st: { flat: g('fStFlat'), pct: g('fStPct'), spr: g('fStSpr') }, cr: { flat: g('fCrFlat'), pct: g('fCrPct'), spr: g('fCrSpr') } };
+    ls.set('ng_fees', fees); tMsg('Zapisano prowizje.', 'up');
+  }
+
   function execTrade(side, s, qty, reason, note) {
-    const px = S(s).price; const value = qty * px;
+    const c = costOf(side, s, qty); const px = c.px; const value = c.value;
     if (side === 'buy') {
       const p = demo.pos[s] || { qty: 0, avg: 0 };
-      p.avg = (p.qty * p.avg + value) / (p.qty + qty); p.qty += qty; demo.pos[s] = p; demo.cash -= value;
+      p.avg = (p.qty * p.avg + c.total) / (p.qty + qty); p.qty += qty; demo.pos[s] = p; demo.cash -= c.total;
     } else {
-      const p = demo.pos[s]; p.qty -= qty; demo.cash += value; if (p.qty < 1e-9) delete demo.pos[s];
+      const p = demo.pos[s]; p.qty -= qty; demo.cash += c.total; if (p.qty < 1e-9) delete demo.pos[s];
     }
-    demo.tx.unshift({ t: Date.now(), side, s, qty, px, reason: reason || '', note: note || '' });
+    demo.fees = (demo.fees || 0) + c.fee;
+    demo.tx.unshift({ t: Date.now(), side, s, qty, px, fee: c.fee, reason: reason || '', note: note || '' });
     if (demo.tx.length > 500) demo.tx.length = 500;
     saveDemo(); snapshotEquity();
-    return value;
+    return c;
   }
 
   function trade(side) {
@@ -740,19 +792,19 @@
     let qty = numIn('tQty'); const amt = numIn('tAmt');
     if (!qty && amt) qty = Math.floor((amt / px) * 10000) / 10000;
     if (!qty) { tMsg('Wpisz liczbę akcji albo kwotę.', 'down'); return; }
-    if (side === 'buy' && qty * px > demo.cash + 1e-6) { tMsg('Za mało gotówki: potrzeba ' + usd(qty * px) + ', masz ' + usd(demo.cash) + '.', 'down'); return; }
+    if (side === 'buy' && costOf('buy', s, qty).total > demo.cash + 1e-6) { tMsg('Za mało gotówki: potrzeba ' + usd(costOf('buy', s, qty).total) + ' (z prowizją), masz ' + usd(demo.cash) + '.', 'down'); return; }
     if (side === 'sell' && (!demo.pos[s] || demo.pos[s].qty < qty - 1e-9)) { tMsg('Masz tylko ' + qtyFmt.format(demo.pos[s] ? demo.pos[s].qty : 0) + ' szt. ' + s + '.', 'down'); return; }
     const why = $('tWhy').value.trim();
-    const value = execTrade(side, s, qty, side === 'buy' ? 'Kupno ręczne' : 'Sprzedaż ręczna', why);
+    const c = execTrade(side, s, qty, side === 'buy' ? 'Kupno ręczne' : 'Sprzedaż ręczna', why);
     let extra = '';
     if (side === 'buy') {
       const p = demo.pos[s]; const sl = numIn('rSL'), tp = numIn('rTP'), tr = numIn('rTR');
-      if (sl) p.sl = px * (1 - sl / 100); if (tp) p.tp = px * (1 + tp / 100); if (tr) { p.trail = tr; p.peak = Math.max(p.peak || 0, px); }
+      if (sl) p.sl = c.px * (1 - sl / 100); if (tp) p.tp = c.px * (1 + tp / 100); if (tr) { p.trail = tr; p.peak = Math.max(p.peak || 0, c.px); }
       saveDemo();
       const parts = []; if (sl) parts.push('stop loss ' + num(p.sl)); if (tp) parts.push('take profit ' + num(p.tp)); if (tr) parts.push('trailing ' + fmtNum.format(tr) + '%');
       if (parts.length) extra = ' Zasady: ' + parts.join(', ') + '.';
     }
-    tMsg((side === 'buy' ? 'Kupiono ' : 'Sprzedano ') + qtyFmt.format(qty) + ' szt. ' + s + ' po ' + usd(px) + ' (razem ' + usd(value) + ').' + extra, 'up');
+    tMsg((side === 'buy' ? 'Kupiono ' : 'Sprzedano ') + qtyFmt.format(qty) + ' szt. ' + s + ' po ' + usd(c.px) + ' (wartość ' + usd(c.value) + ', prowizja ' + usd(c.fee) + ', ' + (side === 'buy' ? 'razem zapłacono ' : 'na konto wpłynęło ') + usd(c.total) + ').' + extra, 'up');
     ['tQty', 'tAmt', 'tWhy'].forEach((id) => { $(id).value = ''; });
     renderDemo();
   }
@@ -765,8 +817,8 @@
     if (p.sl && px <= p.sl) reason = 'Stop loss (' + num(p.sl) + ')';
     if (p.tp && px >= p.tp) reason = 'Take profit (' + num(p.tp) + ')';
     if (!reason) return;
-    const qty = p.qty; const value = execTrade('sell', s, qty, reason, 'Automatycznie według zasady');
-    tMsg('⚡ ' + reason + ': sprzedano ' + qtyFmt.format(qty) + ' szt. ' + s + ' po ' + usd(px) + ' (' + usd(value) + ').', 'up');
+    const qty = p.qty; const c = execTrade('sell', s, qty, reason, 'Automatycznie według zasady');
+    tMsg('⚡ ' + reason + ': sprzedano ' + qtyFmt.format(qty) + ' szt. ' + s + ' po ' + usd(c.px) + ' (wpłynęło ' + usd(c.total) + ' po prowizji ' + usd(c.fee) + ').', 'up');
     renderDemo();
   }
   const checkAllRules = () => Object.keys(demo.pos).forEach(checkRules);
@@ -776,7 +828,7 @@
     if (px == null || !sl || !risk) { tMsg('Podaj stop loss (%) i ryzyko (% konta) – wtedy policzę liczbę akcji.', 'down'); return; }
     const eq = demoValue().total; const riskUsd = eq * risk / 100; const perShare = px * sl / 100;
     let qty = Math.floor((riskUsd / perShare) * 10000) / 10000;
-    const maxQty = Math.floor((demo.cash / px) * 10000) / 10000; let capped = '';
+    let maxQty = Math.floor((demo.cash / px) * 10000) / 10000; while (maxQty > 0 && costOf('buy', s, maxQty).total > demo.cash) maxQty = Math.floor(maxQty * 0.995 * 10000) / 10000; let capped = '';
     if (qty > maxQty) { qty = maxQty; capped = ' (ograniczone do dostępnej gotówki)'; }
     $('tQty').value = String(qty); $('tAmt').value = '';
     tMsg('Ryzykujesz ' + fmtNum.format(risk) + '% konta = ' + usd(riskUsd) + '. Przy stopie ' + fmtNum.format(sl) + '% tracisz ' + usd(perShare) + ' na akcji → ' + qtyFmt.format(qty) + ' szt. (' + usd(qty * px) + ')' + capped + '.', 'up');
@@ -791,7 +843,7 @@
   function renderDemo() {
     const v = demoValue(); const pnl = v.total - demo.start; const pnlPct = (pnl / demo.start) * 100;
     $('dTotal').textContent = usd(v.total); $('dCash').textContent = usd(demo.cash);
-    $('dInv').textContent = usd(v.inv); $('dStart').textContent = usd(demo.start);
+    $('dInv').textContent = usd(v.inv); $('dStart').textContent = usd(demo.start); $('dFees').textContent = usd(demo.fees || 0);
     const pe = $('dPnl'); pe.textContent = (pnl >= 0 ? '+' : '') + usd(pnl) + ' (' + pct(pnlPct) + ')';
     pe.className = pnl > 0 ? 'up' : pnl < 0 ? 'down' : '';
     const pb = $('posBody'); pb.replaceChildren();
@@ -815,7 +867,7 @@
     demo.tx.slice(0, 100).forEach((x) => {
       const tr = document.createElement('tr');
       [[new Date(x.t).toLocaleString('pl-PL'), ''], [x.side === 'buy' ? 'Kupno' : 'Sprzedaż', x.side === 'buy' ? 'up' : 'down'], [x.s, ''],
-       [qtyFmt.format(x.qty), 'r'], [num(x.px), 'r'], [num(x.qty * x.px), 'r'], [[x.reason, x.note].filter(Boolean).join(' – '), 'wait']]
+       [qtyFmt.format(x.qty), 'r'], [num(x.px), 'r'], [num(x.qty * x.px), 'r'], [x.fee != null ? num(x.fee) : '—', 'r'], [[x.reason, x.note].filter(Boolean).join(' – '), 'wait']]
         .forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); });
       tb.appendChild(tr);
     });
@@ -856,7 +908,7 @@
     if (v === 'rynek') { renderGrid(); bigChart(); }
     if (v === 'demo') renderDemo();
     if (v === 'akademia') { renderAcademy(); drawGauge(true); }
-    if (v === 'analityk') { renderAiSettings(); renderHistory(); loadNews(false); }
+    if (v === 'analityk') { renderAiSettings(); renderHistory(); renderChat(); loadNews(false); }
   }
 
   // ---------- termometr rynku ----------
@@ -1059,7 +1111,7 @@
       if (items.length) lines.push(label + ': ' + items.join(', '));
     });
     const v = demoValue();
-    lines.push('Konto demo: start ' + demo.start.toFixed(0) + ' USD, wartość ' + v.total.toFixed(0) + ' USD, gotówka ' + demo.cash.toFixed(0) + ' USD.');
+    lines.push('Konto demo: start ' + demo.start.toFixed(0) + ' USD, wartość ' + v.total.toFixed(0) + ' USD, gotówka ' + demo.cash.toFixed(0) + ' USD, zapłacone prowizje ' + (demo.fees || 0).toFixed(2) + ' USD. Prowizje: akcje ' + fees.st.flat + ' USD + ' + fees.st.pct + '% + spread ' + fees.st.spr + '%; krypto ' + fees.cr.flat + ' USD + ' + fees.cr.pct + '% + spread ' + fees.cr.spr + '%.');
     Object.keys(demo.pos).forEach((x) => { const p = demo.pos[x]; const px = S(x).price;
       lines.push('Pozycja ' + x + ': ' + p.qty + ' szt., śr. cena ' + p.avg.toFixed(2) + ', teraz ' + (px != null ? px.toFixed(2) : '?') + (p.sl ? ', SL ' + p.sl.toFixed(2) : ', bez stop lossa') + (p.tp ? ', TP ' + p.tp.toFixed(2) : '') + (p.trail ? ', trailing ' + p.trail + '%' : '') + ', udział w koncie ' + (px != null ? ((p.qty * px / v.total) * 100).toFixed(1) : '?') + '%'); });
     demo.tx.slice(0, 5).forEach((x) => lines.push('Transakcja: ' + new Date(x.t).toISOString().slice(0, 16) + ' ' + x.side + ' ' + x.s + ' ' + x.qty + ' po ' + x.px.toFixed(2) + (x.reason ? ' – ' + x.reason : '') + (x.note ? ' – powód: ' + x.note : '')));
@@ -1119,15 +1171,145 @@
     } catch (e) { aiMsg(e.message, 'down'); }
     aiBusy = false; $('aiRun').disabled = false; $('aiScan').classList.add('hidden');
   }
-  async function askAI() {
-    const q = $('askQ').value.trim(); if (q.length < 5) { $('askMsg').textContent = 'Wpisz pytanie.'; return; }
-    $('askBtn').disabled = true; $('askScan').classList.remove('hidden'); $('askMsg').textContent = 'Myślę…'; $('askMsg').className = 'msg';
+  // ---------- czat z poleceniami (konto demo) ----------
+  const ORDER_TOOL = {
+    name: 'zlecenia_demo',
+    description: 'Składa zlecenia na KONCIE DEMO użytkownika (wirtualne pieniądze). Używaj tylko wtedy, gdy użytkownik wyraźnie prosi o kupno, sprzedaż albo zmianę zasad (stop loss, take profit, trailing) – nigdy z własnej inicjatywy. Symbol musi pochodzić z listy dostępnych pozycji.',
+    input_schema: { type: 'object', properties: {
+      orders: { type: 'array', items: { type: 'object', properties: {
+        action: { type: 'string', enum: ['buy', 'sell', 'set_rules'], description: 'buy = kup, sell = sprzedaj, set_rules = tylko zmień zasady istniejącej pozycji' },
+        symbol: { type: 'string', description: 'Symbol z listy, np. NVDA, BTC, ZŁOTO' },
+        qty: { type: 'number', description: 'Liczba sztuk (opcjonalnie)' },
+        amount_usd: { type: 'number', description: 'Kwota w USD (opcjonalnie, zamiast qty)' },
+        fraction: { type: 'number', description: 'Część posiadanej pozycji do sprzedaży, np. 0.5 = połowa, 1 = całość' },
+        stop_loss_pct: { type: 'number' }, take_profit_pct: { type: 'number' }, trailing_pct: { type: 'number' },
+        reason: { type: 'string', description: 'Krótki powód po polsku (słowami użytkownika)' } },
+        required: ['action', 'symbol'] } } },
+      required: ['orders'] }
+  };
+  let chat = ls.get('ng_chat', []);
+  const saveChat = () => { if (chat.length > 60) chat = chat.slice(-60); ls.set('ng_chat', chat); };
+
+  function bubble(role, text, extra) {
+    const box = $('chatBox'); const d = document.createElement('div'); d.className = 'bubble ' + role;
+    if (role === 'ai') renderMd(d, text); else d.textContent = text;
+    if (extra) d.appendChild(extra);
+    box.appendChild(d); box.scrollTop = box.scrollHeight; return d;
+  }
+  function renderChat() {
+    const box = $('chatBox'); box.replaceChildren();
+    if (!chat.length) bubble('sys', 'Napisz pierwszą wiadomość albo kliknij 🎤 i powiedz polecenie.');
+    chat.forEach((m) => bubble(m.role === 'user' ? 'me' : m.role === 'sys' ? 'sys' : 'ai', m.text));
+  }
+
+  function prepareOrder(o) {
+    const sym = String(o.symbol || '').toUpperCase().replace('ZLOTO', 'ZŁOTO');
+    const r = { sym, action: o.action, ok: true, why: o.reason || '', sl: o.stop_loss_pct, tp: o.take_profit_pct, tr: o.trailing_pct };
+    if (!list.includes(sym)) return { ...r, ok: false, err: 'Nie ma ' + sym + ' na liście.' };
+    const px = S(sym).price; if (px == null) return { ...r, ok: false, err: 'Brak aktualnej ceny ' + sym + '.' };
+    r.px = px; const pos = demo.pos[sym];
+    if (o.action === 'set_rules') { if (!pos) return { ...r, ok: false, err: 'Nie masz pozycji ' + sym + '.' }; r.qty = 0; return r; }
+    if (o.action === 'sell' && !pos) return { ...r, ok: false, err: 'Nie masz pozycji ' + sym + ' na koncie demo.' };
+    let qty = o.qty > 0 ? o.qty : o.amount_usd > 0 ? Math.floor((o.amount_usd / px) * 10000) / 10000 : 0;
+    if (o.action === 'sell' && !qty) qty = pos ? Math.floor(pos.qty * (o.fraction > 0 ? Math.min(o.fraction, 1) : 1) * 10000) / 10000 : 0;
+    if (o.action === 'sell' && pos && o.fraction >= 1) qty = pos.qty;
+    if (!qty) return { ...r, ok: false, err: 'Nie podano ilości ani kwoty.' };
+    r.qty = qty;
+    if (o.action === 'buy' && costOf('buy', sym, qty).total > demo.cash + 1e-6) {
+      if (o.amount_usd > 0 && !(o.qty > 0)) { while (qty > 0 && costOf('buy', sym, qty).total > demo.cash) qty = Math.floor(qty * 0.995 * 10000) / 10000; r.qty = qty; }
+      if (!qty || costOf('buy', sym, qty).total > demo.cash + 1e-6) return { ...r, ok: false, err: 'Za mało gotówki (potrzeba ' + usd(costOf('buy', sym, r.qty || qty).total) + ' z prowizją, masz ' + usd(demo.cash) + ').' };
+    }
+    if (o.amount_usd > 0 && o.action === 'buy') { while (qty > 0 && costOf('buy', sym, qty).total > o.amount_usd + 1e-6) qty = Math.floor(qty * 0.999 * 10000) / 10000; r.qty = qty; }
+    r.fee = costOf(o.action, sym, qty).fee;
+    if (o.action === 'sell' && (!pos || pos.qty < qty - 1e-9)) return { ...r, ok: false, err: 'Masz tylko ' + qtyFmt.format(pos ? pos.qty : 0) + ' szt. ' + sym + '.' };
+    return r;
+  }
+  function applyRules(sym, px, sl, tp, tr) {
+    const p = demo.pos[sym]; if (!p) return;
+    if (sl > 0) p.sl = px * (1 - sl / 100); if (tp > 0) p.tp = px * (1 + tp / 100); if (tr > 0) { p.trail = tr; p.peak = Math.max(p.peak || 0, px); }
+    saveDemo();
+  }
+  function executeOrders(prepared) {
+    const done = [];
+    prepared.filter((r) => r.ok).forEach((r) => {
+      const chk = prepareOrder({ action: r.action, symbol: r.sym, qty: r.qty, stop_loss_pct: r.sl, take_profit_pct: r.tp, trailing_pct: r.tr });
+      if (!chk.ok) { done.push('✗ ' + r.sym + ': ' + chk.err); return; }
+      const c = r.action !== 'set_rules' ? execTrade(r.action, r.sym, chk.qty, r.action === 'buy' ? 'Kupno z czatu' : 'Sprzedaż z czatu', r.why) : null;
+      applyRules(r.sym, c ? c.px : chk.px, r.sl, r.tp, r.tr);
+      done.push('✓ ' + (r.action === 'buy' ? 'Kupiono ' : r.action === 'sell' ? 'Sprzedano ' : 'Zasady ustawione: ') + (c ? qtyFmt.format(chk.qty) + ' szt. ' : '') + r.sym + (c ? ' po ' + usd(c.px) + ', prowizja ' + usd(c.fee) : ''));
+    });
+    renderDemo();
+    const t = done.join('\n') || 'Nic nie wykonano.';
+    chat.push({ role: 'sys', text: t }); saveChat(); bubble('sys', t);
+  }
+  function orderCard(prepared) {
+    const card = document.createElement('div'); card.className = 'ordercard';
+    const tb = document.createElement('table'); const tbody = document.createElement('tbody');
+    prepared.forEach((r) => {
+      const tr = document.createElement('tr');
+      const act = r.action === 'buy' ? 'KUP' : r.action === 'sell' ? 'SPRZEDAJ' : 'ZASADY';
+      const rules = [r.sl ? 'SL ' + r.sl + '%' : '', r.tp ? 'TP ' + r.tp + '%' : '', r.tr ? 'TS ' + r.tr + '%' : ''].filter(Boolean).join(' · ');
+      [[act, r.action === 'buy' ? 'up' : r.action === 'sell' ? 'down' : ''], [r.sym, ''], [r.qty ? qtyFmt.format(r.qty) + ' szt.' : '', 'r'], [r.px != null ? '≈ ' + usd(r.qty ? r.qty * r.px : r.px) + (r.fee != null && r.qty ? ' + prowizja ' + usd(r.fee) : '') : '', 'r'], [rules, 'wait'], [r.ok ? '✓' : '✗ ' + r.err, r.ok ? 'up' : 'down']]
+        .forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); });
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(tbody); card.appendChild(tb);
+    const row = document.createElement('div'); row.className = 'row';
+    const yes = document.createElement('button'); yes.textContent = 'Wykonaj na koncie demo'; yes.className = 'buy';
+    const no = document.createElement('button'); no.textContent = 'Anuluj'; no.className = 'ghost';
+    yes.disabled = !prepared.some((r) => r.ok);
+    yes.onclick = () => { yes.disabled = no.disabled = true; executeOrders(prepared); };
+    no.onclick = () => { yes.disabled = no.disabled = true; chat.push({ role: 'sys', text: 'Anulowano zlecenie.' }); saveChat(); bubble('sys', 'Anulowano zlecenie.'); };
+    row.append(yes, no); card.appendChild(row); return card;
+  }
+
+  let chatBusy = false;
+  async function sendChat() {
+    const q = $('chatIn').value.trim(); if (!q || chatBusy) return;
+    try { aiReady(); } catch (e) { $('askMsg').textContent = e.message; $('askMsg').className = 'msg down'; return; }
+    chatBusy = true; $('chatSend').disabled = true; $('chatIn').value = ''; $('askMsg').textContent = '';
+    if (!chat.length) $('chatBox').replaceChildren();
+    chat.push({ role: 'user', text: q }); saveChat(); bubble('me', q);
+    const wait = bubble('sys', 'Analityk myśli…');
     try {
-      aiReady(); await withTimeout(loadNews(false), 25000);
-      const text = await callAI('Data: ' + new Date().toLocaleString('pl-PL') + '\n\nDANE:\n' + marketContext() + '\n\nPYTANIE UŻYTKOWNIKA: ' + q + '\n\nOdpowiedz zwięźle (maks. ok. 300 słów), w Markdown.', 1200);
-      renderMd($('askOut'), text); $('askMsg').textContent = ''; 
-    } catch (e) { $('askMsg').textContent = e.message; $('askMsg').className = 'msg down'; }
-    $('askBtn').disabled = false; $('askScan').classList.add('hidden');
+      await withTimeout(loadNews(false), 15000);
+      const ctx = 'Data: ' + new Date().toLocaleString('pl-PL') + '\nDostępne symbole: ' + list.join(', ') + '\n\nDANE:\n' + marketContext();
+      const hist = chat.filter((m) => m.role !== 'sys').slice(-10, -1).map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
+      while (hist.length && hist[0].role !== 'user') hist.shift();
+      const msgs = hist.concat([{ role: 'user', content: ctx + '\n\nWIADOMOŚĆ UŻYTKOWNIKA: ' + q }]);
+      aiBump(); renderAiSettings();
+      const r = await fetch(AI_URL, { method: 'POST', headers: { 'x-api-key': aiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: AI_MODEL, max_tokens: 1200, system: AI_SYSTEM + ' Rozmawiasz w czacie: odpowiadaj krótko (maks. ok. 200 słów). Gdy użytkownik prosi o kupno lub sprzedaż, użyj narzędzia zlecenia_demo i w tekście krótko powiedz, co przygotowałeś oraz jakie widzisz ryzyko (np. brak stop lossa, zbyt duża pozycja). Nie składaj zleceń, o które użytkownik nie prosił.', tools: [ORDER_TOOL], messages: msgs }) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error((j && j.error && j.error.message) || ('Błąd ' + r.status));
+      wait.remove();
+      const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
+      const tool = (j.content || []).find((c) => c.type === 'tool_use' && c.name === 'zlecenia_demo');
+      let prepared = null;
+      if (tool && tool.input && Array.isArray(tool.input.orders)) prepared = tool.input.orders.map(prepareOrder);
+      const shown = text || (prepared ? 'Przygotowałem zlecenie:' : '(brak odpowiedzi)');
+      chat.push({ role: 'assistant', text: shown + (prepared ? '\n\n[Zlecenie: ' + prepared.map((p) => p.action + ' ' + p.sym + (p.qty ? ' ' + p.qty : '')).join(', ') + ']' : '') }); saveChat();
+      if (prepared && $('autoExec').checked) { bubble('ai', shown); executeOrders(prepared); }
+      else bubble('ai', shown, prepared ? orderCard(prepared) : null);
+    } catch (e) { wait.remove(); bubble('sys', '⚠️ ' + e.message); }
+    chatBusy = false; $('chatSend').disabled = false; $('chatIn').focus();
+  }
+
+  // Dyktowanie (Chrome/Edge; nie każda przeglądarka to obsługuje)
+  let rec = null;
+  function setupMic() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = $('micBtn');
+    if (!SR) { btn.title = 'Ta przeglądarka nie obsługuje dyktowania'; btn.onclick = () => { $('askMsg').textContent = 'Dyktowanie działa w Chrome i Edge. Na telefonie możesz użyć mikrofonu na klawiaturze.'; }; return; }
+    btn.onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = 'pl-PL'; rec.interimResults = true; rec.continuous = false;
+      const base = $('chatIn').value ? $('chatIn').value + ' ' : '';
+      rec.onresult = (e) => { let t = ''; for (const r of e.results) t += r[0].transcript; $('chatIn').value = base + t; };
+      rec.onend = () => { btn.classList.remove('rec'); rec = null; };
+      rec.onerror = (e) => { $('askMsg').textContent = 'Mikrofon: ' + (e.error === 'not-allowed' ? 'brak zgody na mikrofon' : e.error); };
+      btn.classList.add('rec'); rec.start();
+    };
   }
 
   // ---------- akcje ----------
@@ -1176,8 +1358,16 @@
   $('addBtn').onclick = addSymbol;
   $('tBuy').onclick = () => trade('buy');
   $('rCalc').onclick = calcSize;
+  $('fSave').onclick = saveFees;
+  $('fReset').onclick = () => { fees = JSON.parse(JSON.stringify(FEES_DEFAULT)); ls.set('ng_fees', fees); renderFees(); tMsg('Przywrócono domyślne prowizje.', 'up'); };
+  renderFees();
   $('aiRun').onclick = runReport;
-  $('askBtn').onclick = askAI;
+  $('chatSend').onclick = sendChat;
+  $('chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } });
+  $('chatClear').onclick = () => { chat = []; saveChat(); renderChat(); };
+  $('autoExec').checked = !!ls.get('ng_autoexec', false);
+  $('autoExec').onchange = () => ls.set('ng_autoexec', $('autoExec').checked);
+  setupMic();
   $('aiAuto').onchange = () => ls.set('ng_aiauto', $('aiAuto').checked);
   $('aiHist').onchange = () => { const i = $('aiHist').value; if (i !== '') { renderMd($('aiReport'), aiHist[+i].text); aiMsg('Raport z ' + new Date(aiHist[+i].t).toLocaleString('pl-PL') + '.', ''); } };
   $('aiKeySave').onclick = () => {
