@@ -84,7 +84,8 @@
   td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
   details summary { cursor: pointer; color: var(--muted); margin-top: 14px; }
   .mainnav { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px; position: sticky; top: 8px; z-index: 5; }
-  .mainnav button { flex: 1; background: transparent; color: var(--muted); font-weight: 600; padding: 10px 8px; border-radius: 10px; }
+  .mainnav { overflow-x: auto; }
+  .mainnav button { flex: 1; white-space: nowrap; background: transparent; color: var(--muted); font-weight: 600; padding: 10px 8px; border-radius: 10px; }
   .mainnav button[aria-selected="true"] { background: linear-gradient(135deg, #f0a83a, #ffcf7a); color: #1a1205; box-shadow: 0 4px 18px rgba(240,168,58,.35); }
   .viewoff { display: none !important; }
   .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
@@ -155,6 +156,7 @@
     <button type="button" role="tab" data-view="rynek" aria-selected="true">📈 Rynek</button>
     <button type="button" role="tab" data-view="demo" aria-selected="false">💼 Konto demo</button>
     <button type="button" role="tab" data-view="akademia" aria-selected="false">🎓 Akademia</button>
+    <button type="button" role="tab" data-view="strategie" aria-selected="false">🧪 Strategie</button>
     <button type="button" role="tab" data-view="analityk" aria-selected="false">🤖 Analityk KI</button>
   </nav>
 
@@ -296,6 +298,53 @@
     <div id="lessons"></div>
   </section>
 
+  <section class="panel hidden" id="stratPanel" data-view="strategie">
+    <h2 style="margin:0 0 4px">🧪 Laboratorium strategii</h2>
+    <p class="hint" style="margin:0">Cztery strategie grają równolegle, każda na własnym wirtualnym koncie 10 000 USD, z prowizjami i spreadem jak w Twoim koncie demo. Zobaczysz liczbami, która naprawdę zarabia – a która tylko dobrze brzmi.</p>
+    <div class="warnbox">Wyniki z przeszłości nie gwarantują przyszłych. Strategie działają na żywo tylko wtedy, gdy strona jest otwarta (sprawdzane co minutę). To laboratorium do nauki, nie sygnały na prawdziwe pieniądze.</div>
+    <div class="rules" style="margin-top:14px">
+      <label>Rynek do testu<select id="sUni" class="dash-select" style="background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit"></select></label>
+      <label>„Kupuj spadki”: kup po spadku dnia o (%)<input type="number" id="sDip" min="0.5" step="any"></label>
+      <label>„Podążaj za trendem”: kup po wzroście dnia o (%)<input type="number" id="sUp" min="0.5" step="any"></label>
+      <label>Wielkość jednej pozycji (% konta strategii)<input type="number" id="sSize" min="1" max="50" step="any"></label>
+      <label>Stop loss (%)<input type="number" id="sSL" min="1" step="any"></label>
+      <label>Take profit dla „spadków” (%)<input type="number" id="sTP" min="1" step="any"></label>
+      <label>Trailing stop dla „trendu” (%)<input type="number" id="sTR" min="1" step="any"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="sSave" type="button">Zapisz i zacznij test na żywo od nowa</button><span class="msg" id="sMsg" style="margin:0"></span></div>
+    <details><summary>Jak działają te strategie?</summary>
+      <ul class="hint">
+        <li><b>Kup i trzymaj</b> – na starcie kupuje po równo wszystkie spółki z wybranego rynku i nic nie robi. To poprzeczka dla pozostałych.</li>
+        <li><b>Kupuj spadki</b> – gdy kurs spadnie w ciągu dnia o ustawiony procent, kupuje (raz dziennie na spółkę). Sprzedaje po osiągnięciu take profit albo stop loss. Zarabia na odbiciach, traci w długich spadkach.</li>
+        <li><b>Podążaj za trendem</b> – kupuje, gdy kurs mocno rośnie, i trzyma, dopóki trailing stop nie zamknie pozycji. Zarabia w silnych trendach, traci w rynku „w bok”.</li>
+        <li><b>Regularne dokupowanie</b> – co 7 dni kupuje cały koszyk za 5% kapitału startowego (500 USD), bez względu na cenę, aż wyda całą gotówkę (ok. 20 tygodni). Nie próbuje zgadywać.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="panel hidden" id="liveStratPanel" data-view="strategie">
+    <h2>📡 Test na żywo (od <span id="sSince">—</span>)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Strategia</th><th class="r">Wartość</th><th class="r">Wynik</th><th class="r">Transakcje</th><th class="r">Prowizje</th><th class="r">Otwarte pozycje</th></tr></thead>
+      <tbody id="sLiveBody"></tbody>
+    </table></div>
+    <div class="chartbox" style="min-height:220px;margin-top:12px"><canvas id="sLiveChart" style="height:220px" role="img" aria-label="Wartość kont strategii w czasie"></canvas></div>
+    <details><summary>Ostatnie transakcje strategii</summary><div class="tablewrap"><table style="margin-top:8px"><thead><tr><th>Czas</th><th>Strategia</th><th>Typ</th><th>Spółka</th><th class="r">Cena</th><th>Powód</th></tr></thead><tbody id="sTxBody"></tbody></table></div></details>
+  </section>
+
+  <section class="panel hidden" id="btPanel" data-view="strategie">
+    <h2>⏪ Test wstecz na historii (złoto i krypto)</h2>
+    <p class="hint" style="margin-top:0">Te same cztery strategie na dziennych notowaniach z Binance. Dla akcji darmowej historii notowań nie ma – dlatego test wstecz obejmuje złoto i krypto, a akcje sprawdzasz testem na żywo.</p>
+    <div class="row"><select id="btDays" class="dash-select" style="background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit"><option value="365">ostatni rok</option><option value="730" selected>ostatnie 2 lata</option><option value="1000">ok. 2,7 roku</option></select><button id="btRun" type="button">▶ Uruchom test wstecz</button><span class="msg" id="btMsg" style="margin:0"></span></div>
+    <div id="btScan" class="scan hidden"></div>
+    <div class="tablewrap"><table style="margin-top:10px">
+      <thead><tr><th>Strategia</th><th class="r">Wynik</th><th class="r">Średnio rocznie</th><th class="r">Największe obsunięcie</th><th class="r">Transakcje</th><th class="r">Prowizje</th></tr></thead>
+      <tbody id="btBody"></tbody>
+    </table></div>
+    <div class="chartbox" style="min-height:240px;margin-top:12px"><canvas id="btChart" style="height:240px" role="img" aria-label="Krzywe kapitału strategii w teście wstecz"></canvas></div>
+    <p class="hint" id="btNote"></p>
+  </section>
+
   <section class="panel hidden" id="aiPanel" data-view="analityk">
     <h2 style="margin:0 0 4px">🤖 Analityk KI</h2>
     <p class="hint" style="margin:0">Codzienny raport: co się dzieje na rynku i w wiadomościach, możliwe scenariusze, sygnały ryzyka i uwagi do Twojego konta demo. Do nauki – nie są to rekomendacje kupna ani sprzedaży.</p>
@@ -330,6 +379,13 @@
     <h2>📰 Najnowsze wiadomości</h2>
     <p class="hint" style="margin-top:0" id="newsInfo">Wiadomości ładują się po otwarciu tej zakładki.</p>
     <ul class="news" id="newsList" style="padding-left:18px"></ul>
+  </section>
+
+  <section class="panel hidden" id="lessonsAiPanel" data-view="analityk">
+    <h2>🧠 Dziennik wniosków analityka</h2>
+    <p class="hint" style="margin-top:0">Po każdym raporcie analityk porównuje swoje wcześniejsze scenariusze z tym, co się stało, i zapisuje wnioski. Korzysta z nich w kolejnych raportach i w czacie. Model nie uczy się sam – to jego pamięć o tym, co się sprawdzało.</p>
+    <ul id="aiLessonsList" style="padding-left:18px"></ul>
+    <button class="ghost" id="aiLessonsClear" type="button">Wyczyść dziennik</button>
   </section>
 
   <section class="panel hidden" id="aiSetPanel" data-view="analityk">
@@ -386,7 +442,7 @@
     ['tech', 'Technologia i AI', ['ANT','NVDA','MSFT','AAPL','GOOGL','AMZN','META','AVGO','TSLA','TSM','ASML','SAP']],
     ['oil', 'Ropa i gaz', ['XOM','CVX','SHEL','TTE','COP','BP','E','ORLNY']],
     ['power', 'Energetyka i przemysł', ['NEE','CEG','VST','GEV','CCJ','FSLR','ETN','SIEGY','SMERY']],
-    ['fin', 'Finanse i inne', ['BRK.B','BLK','LLY','WMT']],
+    ['fin', 'Finanse i inne', ['SPY','BRK.B','BLK','LLY','WMT']],
     ['china', 'Chiny', ['TCEHY','BABA','PDD','JD','BIDU','NTES','XIACY','BYDDY']],
     ['raw', 'Złoto, srebro i krypto', ['ZŁOTO','SLV','BTC','ETH','BNB','XRP','SOL','TRX']]
   ];
@@ -401,8 +457,8 @@
     BNB: { pair: 'BNBUSDT', name: 'BNB' }, XRP: { pair: 'XRPUSDT', name: 'XRP' },
     SOL: { pair: 'SOLUSDT', name: 'Solana' }, TRX: { pair: 'TRXUSDT', name: 'TRON' }
   };
-  const NO_CAP = { SLV: true };
-  const NAME_OVERRIDE = { SLV: 'Srebro – iShares Silver Trust (ETF)', ORLNY: 'ORLEN S.A. (ADR)' };
+  const NO_CAP = { SLV: true, SPY: true };
+  const NAME_OVERRIDE = { SPY: 'S&P 500 – fundusz SPDR (ETF, punkt odniesienia)', SLV: 'Srebro – iShares Silver Trust (ETF)', ORLNY: 'ORLEN S.A. (ADR)' };
   const isCrypto = (x) => Object.prototype.hasOwnProperty.call(CRYPTO, x);
   const BINANCE = 'https://api.binance.com/api/v3';
   const LS = { key: 'ng_key', list: 'ng_list', prof: 'ng_profiles', sel: 'ng_sel', sort: 'ng_sort', ver: 'ng_ver',
@@ -427,7 +483,9 @@
   let key = ls.get(LS.key, '');
   let list = ls.get(LS.list, DEFAULT.slice());
   if (ls.get(LS.ver, 1) < 2) { ADDED_V2.forEach((s) => { if (!list.includes(s)) list.push(s); }); ls.set(LS.list, list); ls.set(LS.ver, 2); }
+  if (ls.get(LS.ver, 1) < 4) { if (!list.includes('SPY')) list.push('SPY'); ls.set(LS.list, list); }
   if (ls.get(LS.ver, 1) < 3) { ADDED_V3.forEach((s) => { if (!list.includes(s)) list.push(s); }); ls.set(LS.list, list); ls.set(LS.ver, 3); }
+  if (ls.get(LS.ver, 1) < 4) ls.set(LS.ver, 4);
   let catFilter = ls.get('ng_cat', 'all');
   let view = ls.get('ng_view', 'rynek');
   let profiles = ls.get(LS.prof, {});
@@ -908,7 +966,8 @@
     if (v === 'rynek') { renderGrid(); bigChart(); }
     if (v === 'demo') renderDemo();
     if (v === 'akademia') { renderAcademy(); drawGauge(true); }
-    if (v === 'analityk') { renderAiSettings(); renderHistory(); renderChat(); loadNews(false); }
+    if (v === 'analityk') { renderAiSettings(); renderHistory(); renderChat(); renderAiLessons(); loadNews(false); }
+    if (v === 'strategie') { renderStratSettings(); renderLiveStrats(); }
   }
 
   // ---------- termometr rynku ----------
@@ -1056,6 +1115,167 @@
   }
   function renderAcademy() { if (view !== 'akademia') return; renderThermo(); renderExercise(); renderLessons(); }
 
+  // ---------- laboratorium strategii ----------
+  const STRAT_NAMES = { hold: 'Kup i trzymaj', dip: 'Kupuj spadki', trend: 'Podążaj za trendem', dca: 'Regularne dokupowanie' };
+  const STRAT_COLORS = { hold: '#8b98a8', dip: '#4da3ff', trend: '#2fbf71', dca: '#f0a83a' };
+  const SP_DEFAULT = { uni: 'tech', dip: 3, up: 2, size: 10, sl: 8, tp: 6, tr: 7 };
+  let sp = ls.get('ng_sp', SP_DEFAULT);
+  const BOOK_START = 10000;
+  const newBook = () => ({ cash: BOOK_START, pos: {}, tx: [], eq: [[Date.now(), BOOK_START]], fees: 0, last: {}, dcaAt: 0, ntx: 0 });
+  let strats = ls.get('ng_strats', null);
+  function resetStrats() { strats = { since: Date.now(), books: { hold: newBook(), dip: newBook(), trend: newBook(), dca: newBook() }, holdDone: false }; ls.set('ng_strats', strats); }
+  if (!strats) resetStrats();
+  const uniSyms = () => { const c = CATS.find((x) => x[0] === sp.uni); return (c ? c[2] : []).filter((x) => list.includes(x) && x !== 'SPY'); };
+
+  // Księgowanie z prowizjami dla dowolnej ceny (na żywo i w teście wstecz)
+  function feeExec(side, sym, qty, mid) {
+    const f = isCrypto(sym) ? fees.cr : fees.st; const px = mid * (side === 'buy' ? 1 + f.spr / 200 : 1 - f.spr / 200);
+    const value = qty * px; const fee = f.flat + value * f.pct / 100; return { px, fee, total: side === 'buy' ? value + fee : value - fee };
+  }
+  function bBuy(b, sym, usdAmt, mid, t, why, rules) {
+    if (usdAmt > b.cash) usdAmt = b.cash; if (usdAmt < 20) return false;
+    let qty = usdAmt / (mid * 1.002); let c = feeExec('buy', sym, qty, mid);
+    while (c.total > b.cash && qty > 0) { qty *= 0.995; c = feeExec('buy', sym, qty, mid); }
+    if (qty <= 0) return false;
+    const p = b.pos[sym] || { qty: 0, avg: 0 }; p.avg = (p.qty * p.avg + c.total) / (p.qty + qty); p.qty += qty;
+    if (rules) { if (rules.sl) p.sl = c.px * (1 - rules.sl / 100); if (rules.tp) p.tp = c.px * (1 + rules.tp / 100); if (rules.tr) { p.trail = rules.tr; p.peak = c.px; } }
+    b.pos[sym] = p; b.cash -= c.total; b.fees += c.fee; b.ntx++;
+    if (b.tx) { b.tx.unshift({ t, side: 'buy', s: sym, px: c.px, why }); if (b.tx.length > 60) b.tx.length = 60; }
+    return true;
+  }
+  function bSell(b, sym, mid, t, why) {
+    const p = b.pos[sym]; if (!p) return; const c = feeExec('sell', sym, p.qty, mid);
+    b.cash += c.total; b.fees += c.fee; b.ntx++; delete b.pos[sym];
+    if (b.tx) { b.tx.unshift({ t, side: 'sell', s: sym, px: c.px, why }); if (b.tx.length > 60) b.tx.length = 60; }
+  }
+  const bValue = (b, priceOf) => b.cash + Object.keys(b.pos).reduce((a, x) => a + b.pos[x].qty * (priceOf(x) ?? b.pos[x].avg), 0);
+  // Wyjścia: low/high dnia (test wstecz) albo bieżąca cena (na żywo)
+  function bExits(b, sym, lo, hi, t) {
+    const p = b.pos[sym]; if (!p) return;
+    if (p.trail) { if (hi > p.peak) p.peak = hi; const stop = p.peak * (1 - p.trail / 100); if (lo <= stop) { bSell(b, sym, Math.min(stop, hi), t, 'Trailing stop ' + p.trail + '%'); return; } }
+    if (p.sl && lo <= p.sl) { bSell(b, sym, Math.min(p.sl, hi), t, 'Stop loss'); return; }
+    if (p.tp && hi >= p.tp) { bSell(b, sym, Math.max(p.tp, lo), t, 'Take profit'); }
+  }
+  // Jeden „krok” wszystkich strategii dla jednego dnia/odczytu
+  function stepStrats(books, syms, q, day, t, holdDone) {
+    // q[sym] = { px, lo, hi, chg }
+    const live = syms.filter((x) => q[x] && q[x].px);
+    if (!live.length) return holdDone;
+    if (!holdDone) { const per = BOOK_START / live.length; live.forEach((x) => bBuy(books.hold, x, per * 0.995, q[x].px, t, 'Start koszyka')); holdDone = true; }
+    ['dip', 'trend'].forEach((id) => live.forEach((x) => bExits(books[id], x, q[x].lo, q[x].hi, t)));
+    live.forEach((x) => {
+      const v = q[x];
+      const bd = books.dip; if (v.chg <= -sp.dip && !bd.pos[x] && bd.last[x] !== day) { bd.last[x] = day; bBuy(bd, x, bValue(bd, (y) => q[y] && q[y].px) * sp.size / 100, v.px, t, 'Spadek dnia ' + v.chg.toFixed(1).replace('.', ',') + '%', { sl: sp.sl, tp: sp.tp }); }
+      const bt = books.trend; if (v.chg >= sp.up && !bt.pos[x] && bt.last[x] !== day) { bt.last[x] = day; bBuy(bt, x, bValue(bt, (y) => q[y] && q[y].px) * sp.size / 100, v.px, t, 'Wzrost dnia +' + v.chg.toFixed(1).replace('.', ',') + '%', { sl: sp.sl, tr: sp.tr }); }
+    });
+    const bc = books.dca;
+    if (t - bc.dcaAt >= 7 * 86400000 - 60000) { bc.dcaAt = t; const amt = Math.min(bc.cash, BOOK_START * 0.05); const per = amt / live.length; live.forEach((x) => bBuy(bc, x, per, q[x].px, t, 'Cotygodniowy zakup')); }
+    return holdDone;
+  }
+
+  // Na żywo: co minutę, na bieżących cenach (dzień = data UTC)
+  function runLiveStrats() {
+    if (!strats) return;
+    const syms = uniSyms(); const q = {};
+    syms.forEach((x) => { const st = S(x); if (st.price != null && st.pc) q[x] = { px: st.price, lo: st.price, hi: st.price, chg: chgOf(st) }; });
+    const t = Date.now(); strats.holdDone = stepStrats(strats.books, syms, q, today(), t, strats.holdDone);
+    const priceOf = (x) => S(x).price;
+    Object.values(strats.books).forEach((b) => { const v = bValue(b, priceOf); const last = b.eq[b.eq.length - 1]; if (last && t - last[0] < 55000) last[1] = v; else b.eq.push([t, v]); if (b.eq.length > 4000) b.eq.splice(0, b.eq.length - 4000); });
+    ls.set('ng_strats', strats);
+    if (view === 'strategie') renderLiveStrats();
+  }
+
+  function multiChart(cv, series, startVal) {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    const dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr); c.clearRect(0, 0, w, h); c.font = '12px "Segoe UI", system-ui, sans-serif';
+    const all = series.flatMap((s) => s.pts); if (all.length < 2 || Math.max(...all.map((p) => p[0])) - Math.min(...all.map((p) => p[0])) < 60000) { c.fillStyle = '#8b98a8'; c.fillText('Wykres pojawi się po kilku minutach działania strategii.', 8, h / 2); return; }
+    let lo = Math.min(...all.map((p) => p[1]), startVal), hi = Math.max(...all.map((p) => p[1]), startVal); const pad = (hi - lo) * 0.08 || startVal * 0.01; lo -= pad; hi += pad;
+    const t0 = Math.min(...all.map((p) => p[0])), t1 = Math.max(...all.map((p) => p[0])), ts = t1 - t0 || 1;
+    let rows = 1, lw = 0; series.forEach((s) => { const sw = c.measureText(s.name).width + 34; if (lw + sw > w - 8 && lw) { rows++; lw = 0; } lw += sw; });
+    const L = Math.max(c.measureText(num(hi)).width, c.measureText(num(lo)).width) + 10, R = w - 8, T = 8 + rows * 16, B = h - 22;
+    const X = (t) => L + ((t - t0) / ts) * (R - L), Y = (v) => B - ((v - lo) / (hi - lo)) * (B - T);
+    c.strokeStyle = '#2a3340'; c.fillStyle = '#8b98a8'; c.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) { const v = lo + ((hi - lo) * i) / 3; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.fillText(num(v), 2, Y(v) + 4); }
+    const d0 = new Date(t0).toLocaleDateString('pl-PL'), d1 = new Date(t1).toLocaleDateString('pl-PL'); c.fillText(d0, L, h - 5); c.fillText(d1, R - c.measureText(d1).width, h - 5);
+    c.setLineDash([4, 4]); c.strokeStyle = '#8b98a8'; c.beginPath(); c.moveTo(L, Y(startVal)); c.lineTo(R, Y(startVal)); c.stroke(); c.setLineDash([]);
+    let lx = 4, ly = 6;
+    series.forEach((s) => {
+      c.strokeStyle = s.color; c.lineWidth = 2; c.beginPath(); s.pts.forEach(([t, v], i) => (i ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)))); c.stroke();
+      const sw = c.measureText(s.name).width + 34; if (lx + sw > w - 8 && lx > 4) { lx = 4; ly += 16; }
+      c.fillStyle = s.color; c.fillRect(lx, ly, 10, 10); c.fillStyle = '#cdd6e1'; c.fillText(s.name, lx + 14, ly + 9); lx += sw;
+    });
+  }
+
+  function renderStratSettings() {
+    const sel = $('sUni'); if (!sel.options.length) CATS.forEach(([id, label]) => sel.add(new Option(label, id)));
+    sel.value = sp.uni; $('sDip').value = sp.dip; $('sUp').value = sp.up; $('sSize').value = sp.size; $('sSL').value = sp.sl; $('sTP').value = sp.tp; $('sTR').value = sp.tr;
+  }
+  function saveStrat() {
+    const g = (id, d) => { const v = parseFloat(($(id).value || '').replace(',', '.')); return isFinite(v) && v > 0 ? v : d; };
+    sp = { uni: $('sUni').value, dip: g('sDip', 3), up: g('sUp', 2), size: Math.min(50, g('sSize', 10)), sl: g('sSL', 8), tp: g('sTP', 6), tr: g('sTR', 7) };
+    ls.set('ng_sp', sp); resetStrats(); runLiveStrats(); renderLiveStrats();
+    $('sMsg').textContent = 'Zapisano. Test na żywo zaczyna się od nowa.'; $('sMsg').className = 'msg up';
+  }
+  function renderLiveStrats() {
+    if (!strats) return;
+    $('sSince').textContent = new Date(strats.since).toLocaleString('pl-PL') + ' · rynek: ' + ((CATS.find((c) => c[0] === sp.uni) || [, '?'])[1]);
+    const tb = $('sLiveBody'); tb.replaceChildren(); const priceOf = (x) => S(x).price;
+    Object.keys(STRAT_NAMES).forEach((id) => {
+      const b = strats.books[id]; const v = bValue(b, priceOf); const r = (v / BOOK_START - 1) * 100;
+      const tr = document.createElement('tr');
+      [[STRAT_NAMES[id], ''], [usd(v), 'r'], [pct(r), 'r ' + (r > 0 ? 'up' : r < 0 ? 'down' : '')], [String(b.ntx), 'r'], [usd(b.fees), 'r'], [String(Object.keys(b.pos).length), 'r']]
+        .forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); });
+      tr.firstChild.style.borderLeft = '4px solid ' + STRAT_COLORS[id]; tb.appendChild(tr);
+    });
+    multiChart($('sLiveChart'), Object.keys(STRAT_NAMES).map((id) => ({ name: STRAT_NAMES[id], color: STRAT_COLORS[id], pts: strats.books[id].eq })), BOOK_START);
+    const all = Object.keys(STRAT_NAMES).flatMap((id) => strats.books[id].tx.map((x) => ({ ...x, id }))).sort((a, b) => b.t - a.t).slice(0, 40);
+    const tx = $('sTxBody'); tx.replaceChildren();
+    all.forEach((x) => { const tr = document.createElement('tr');
+      [[new Date(x.t).toLocaleString('pl-PL'), ''], [STRAT_NAMES[x.id], ''], [x.side === 'buy' ? 'Kupno' : 'Sprzedaż', x.side === 'buy' ? 'up' : 'down'], [x.s, ''], [num(x.px), 'r'], [x.why || '', 'wait']]
+        .forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); }); tx.appendChild(tr); });
+  }
+
+  if (window.__ngTest) window.ngRunLive = runLiveStrats;
+  function drawBt() { const bk = window._btLast.books; multiChart($('btChart'), Object.keys(STRAT_NAMES).map((id) => ({ name: STRAT_NAMES[id], color: STRAT_COLORS[id], pts: bk[id].eq })), BOOK_START); }
+  // Test wstecz na dziennych świecach z Binance (złoto + krypto)
+  async function runBacktest() {
+    const days = +$('btDays').value; const syms = Object.keys(CRYPTO).filter((x) => list.includes(x));
+    $('btRun').disabled = true; $('btScan').classList.remove('hidden'); $('btMsg').textContent = 'Pobieram historię…'; $('btMsg').className = 'msg';
+    try {
+      const data = {};
+      for (const x of syms) {
+        const r = await fetch(BINANCE + '/klines?symbol=' + CRYPTO[x].pair + '&interval=1d&limit=' + Math.min(1000, days + 1));
+        if (!r.ok) throw new Error('Binance: błąd ' + r.status);
+        data[x] = (await r.json()).map((k) => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
+      }
+      $('btMsg').textContent = 'Liczę…';
+      const books = { hold: newBook(), dip: newBook(), trend: newBook(), dca: newBook() };
+      Object.values(books).forEach((b) => { b.tx = null; b.eq = []; });
+      const times = data[syms[0]].map((k) => k.t); let holdDone = false; const byT = {};
+      syms.forEach((x) => data[x].forEach((k, i) => { (byT[k.t] ||= {})[x] = { px: k.c, lo: k.l, hi: k.h, chg: i ? (k.c / data[x][i - 1].c - 1) * 100 : 0 }; }));
+      times.slice(1).forEach((t) => {
+        const q = byT[t] || {}; holdDone = stepStrats(books, syms, q, new Date(t).toISOString().slice(0, 10), t, holdDone);
+        Object.values(books).forEach((b) => b.eq.push([t, bValue(b, (x) => q[x] && q[x].px)]));
+      });
+      const yrs = (times[times.length - 1] - times[1]) / (365 * 86400000);
+      const tb = $('btBody'); tb.replaceChildren();
+      Object.keys(STRAT_NAMES).forEach((id) => {
+        const b = books[id]; const end = b.eq[b.eq.length - 1][1]; const r = (end / BOOK_START - 1) * 100; const ann = (Math.pow(end / BOOK_START, 1 / yrs) - 1) * 100;
+        let peak = 0, dd = 0; b.eq.forEach(([, v]) => { peak = Math.max(peak, v); dd = Math.min(dd, (v / peak - 1) * 100); });
+        const tr = document.createElement('tr');
+        [[STRAT_NAMES[id], ''], [pct(r), 'r ' + (r > 0 ? 'up' : 'down')], [pct(ann), 'r'], [pct(dd), 'r down'], [String(b.ntx), 'r'], [usd(b.fees), 'r']]
+          .forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); });
+        tr.firstChild.style.borderLeft = '4px solid ' + STRAT_COLORS[id]; tb.appendChild(tr);
+      });
+
+      $('btNote').textContent = 'Okres: ' + new Date(times[1]).toLocaleDateString('pl-PL') + ' – ' + new Date(times[times.length - 1]).toLocaleDateString('pl-PL') + ' (' + yrs.toFixed(1).replace('.', ',') + ' roku). Koszyk: ' + syms.join(', ') + '. Ustawienia jak wyżej, prowizje jak w koncie demo. Stop loss i take profit sprawdzane na dziennym minimum i maksimum – w rzeczywistości mogą wykonać się gorzej. „Największe obsunięcie” to największy spadek konta od szczytu.';
+      $('btMsg').textContent = 'Gotowe.'; $('btMsg').className = 'msg up';
+      window._btLast = { books, yrs }; drawBt();
+    } catch (e) { $('btMsg').textContent = e.message; $('btMsg').className = 'msg down'; }
+    $('btRun').disabled = false; $('btScan').classList.add('hidden');
+  }
+
   // ---------- analityk KI ----------
   const AI_MODEL = 'claude-haiku-5-5';
   const AI_URL = 'https://api.anthropic.com/v1/messages';
@@ -1116,12 +1336,27 @@
       lines.push('Pozycja ' + x + ': ' + p.qty + ' szt., śr. cena ' + p.avg.toFixed(2) + ', teraz ' + (px != null ? px.toFixed(2) : '?') + (p.sl ? ', SL ' + p.sl.toFixed(2) : ', bez stop lossa') + (p.tp ? ', TP ' + p.tp.toFixed(2) : '') + (p.trail ? ', trailing ' + p.trail + '%' : '') + ', udział w koncie ' + (px != null ? ((p.qty * px / v.total) * 100).toFixed(1) : '?') + '%'); });
     demo.tx.slice(0, 5).forEach((x) => lines.push('Transakcja: ' + new Date(x.t).toISOString().slice(0, 16) + ' ' + x.side + ' ' + x.s + ' ' + x.qty + ' po ' + x.px.toFixed(2) + (x.reason ? ' – ' + x.reason : '') + (x.note ? ' – powód: ' + x.note : '')));
     exLog.slice(0, 5).forEach((e) => lines.push('Ocena użytkownika ' + new Date(e.t).toISOString().slice(0, 10) + ': ' + VIEW_TXT[e.view] + '; prognoza ' + e.sym + (e.dir === 'up' ? ' w górę' : ' w dół') + ' w ' + e.h + ' dni; uzasadnienie: ' + e.why));
+    if (strats) { const priceOf = (x) => S(x).price; lines.push('Laboratorium strategii (test na żywo od ' + new Date(strats.since).toISOString().slice(0, 10) + ', rynek ' + sp.uni + ', start 10000 USD każda): ' + Object.keys(STRAT_NAMES).map((id) => STRAT_NAMES[id] + ' ' + bValue(strats.books[id], priceOf).toFixed(0) + ' USD, transakcji ' + strats.books[id].ntx).join('; ') + '.'); }
+    if (window._btLast) lines.push('Ostatni test wstecz (krypto i złoto, ' + window._btLast.yrs.toFixed(1) + ' r.): ' + Object.keys(STRAT_NAMES).map((id) => { const e = window._btLast.books[id].eq; return STRAT_NAMES[id] + ' ' + ((e[e.length - 1][1] / BOOK_START - 1) * 100).toFixed(1) + '%'; }).join('; ') + '.');
+    if (aiLessons.length) { lines.push('Twoje wcześniejsze wnioski (dziennik):'); aiLessons.slice(0, 12).forEach((l) => lines.push('- ' + new Date(l.t).toISOString().slice(0, 10) + ': ' + l.text)); }
+    if (aiHist.length && aiHist[0].t < Date.now() - 6 * 3600000) lines.push('Twój poprzedni raport (' + new Date(aiHist[0].t).toISOString().slice(0, 16) + '), początek:\n' + aiHist[0].text.slice(0, 1500));
     if (news.length) { lines.push('Wiadomości (najnowsze):'); news.slice(0, 30).forEach((n) => lines.push('- [' + n.tag + '] ' + (n.datetime ? new Date(n.datetime * 1000).toISOString().slice(0, 16) : '') + ' ' + n.headline + (n.summary ? ' — ' + String(n.summary).slice(0, 220) : ''))); }
     return lines.join('\n');
   }
 
   const AI_SYSTEM = 'Jesteś analitykiem rynków finansowych i nauczycielem inwestowania dla polskojęzycznego użytkownika, który uczy się na koncie demo (wirtualne pieniądze). Piszesz po polsku, poprawnie, jasno i bez żargonu (trudne pojęcia krótko wyjaśniasz). Zasady: 1) To edukacja, nie doradztwo – nie wydajesz poleceń kupna ani sprzedaży i nie obiecujesz zysków. 2) Oddzielasz fakty z dostarczonych danych od swojej interpretacji. Opierasz się wyłącznie na danych z wiadomości użytkownika; jeśli czegoś w nich nie ma, mówisz, że tego nie wiesz. 3) Przyszłość opisujesz scenariuszami z orientacyjnym prawdopodobieństwem (suma 100%) i podajesz, co by obaliło każdy scenariusz. 4) Mówisz wprost o niepewności. 5) Oceniasz zarządzanie ryzykiem na koncie demo (wielkość pozycji, stop lossy, dywersyfikacja) i jakość uzasadnień użytkownika – rzeczowo i życzliwie. 6) Kwoty i procenty bierzesz tylko z danych.';
-  const AI_REPORT = 'Przygotuj raport dnia w formacie Markdown z dokładnie tymi nagłówkami (## …): Podsumowanie (3 zdania), Co się dzieje na rynku, Najważniejsze wiadomości i możliwy wpływ (max 6 punktów), Scenariusze na najbliższe dni, Sygnały ryzyka, Twoje konto demo – uwagi, Lekcja dnia, Pytanie do przemyślenia. Bądź zwięzły (maksymalnie ok. 600 słów).';
+  const AI_REPORT = 'Przygotuj raport dnia w formacie Markdown z dokładnie tymi nagłówkami (## …): Podsumowanie (3 zdania), Co się dzieje na rynku, Najważniejsze wiadomości i możliwy wpływ (max 6 punktów), Scenariusze na najbliższe dni, Sygnały ryzyka, Twoje konto demo – uwagi, Laboratorium strategii – co pokazują wyniki, Lekcja dnia, Pytanie do przemyślenia, Wnioski na przyszłość. W części „Wnioski na przyszłość” porównaj swój poprzedni raport (jeśli jest w danych) z tym, co się faktycznie stało, i zapisz 2–4 krótkie punkty (każdy w jednej linii zaczynającej się od „- ”), które warto zapamiętać na kolejne dni. Bądź zwięzły (maksymalnie ok. 700 słów).';
+  let aiLessons = ls.get('ng_ailessons', []);
+  function renderAiLessons() {
+    const ul = $('aiLessonsList'); ul.replaceChildren();
+    if (!aiLessons.length) { const li = document.createElement('li'); li.className = 'hint'; li.textContent = 'Pusto – wnioski pojawią się po pierwszym raporcie dnia.'; ul.appendChild(li); }
+    aiLessons.forEach((l) => { const li = document.createElement('li'); li.textContent = new Date(l.t).toLocaleDateString('pl-PL') + ': ' + l.text; ul.appendChild(li); });
+  }
+  function harvestLessons(text) {
+    const m = text.split(/^#{1,4}\s*Wnioski na przyszłość\s*$/mi)[1]; if (!m) return;
+    const items = m.split('\n').map((x) => x.trim()).filter((x) => /^[-*•]\s+/.test(x)).map((x) => x.replace(/^[-*•]\s+/, '').replace(/\*\*/g, '')).slice(0, 4);
+    items.forEach((text) => aiLessons.unshift({ t: Date.now(), text })); if (aiLessons.length > 40) aiLessons.length = 40; ls.set('ng_ailessons', aiLessons);
+  }
 
   function aiReady() {
     if (!aiKey) throw new Error('Wklej klucz API w ustawieniach analityka (na dole tej zakładki).');
@@ -1165,9 +1400,9 @@
       aiReady(); aiMsg('Zbieram dane i wiadomości…', '');
       await withTimeout(loadNews(false), 25000);
       aiMsg('Analizuję…', '');
-      const text = await callAI('Data: ' + new Date().toLocaleString('pl-PL') + '\n\nDANE:\n' + marketContext() + '\n\nZADANIE: ' + AI_REPORT, 2200);
+      const text = await callAI('Data: ' + new Date().toLocaleString('pl-PL') + '\n\nDANE:\n' + marketContext() + '\n\nZADANIE: ' + AI_REPORT, 2600);
       aiHist.unshift({ t: Date.now(), text }); if (aiHist.length > 30) aiHist.length = 30; ls.set('ng_ahist', aiHist);
-      ls.set('ng_ailast', today()); renderMd($('aiReport'), text); renderHistory(); aiMsg('Raport gotowy – ' + new Date().toLocaleTimeString('pl-PL') + '.', 'up');
+      ls.set('ng_ailast', today()); harvestLessons(text); renderAiLessons(); renderMd($('aiReport'), text); renderHistory(); aiMsg('Raport gotowy – ' + new Date().toLocaleTimeString('pl-PL') + '.', 'up');
     } catch (e) { aiMsg(e.message, 'down'); }
     aiBusy = false; $('aiRun').disabled = false; $('aiScan').classList.add('hidden');
   }
@@ -1315,7 +1550,7 @@
   // ---------- akcje ----------
   async function start() {
     $('keyPanel').classList.add('hidden');
-    ['mainNav', 'heroPanel', 'demoPanel', 'gridSection', 'testPanel', 'tools', 'academyPanel', 'thermoPanel', 'exercisePanel', 'lessonsPanel', 'aiPanel', 'askPanel', 'newsPanel', 'aiSetPanel'].forEach((id) => $(id).classList.remove('hidden'));
+    ['mainNav', 'heroPanel', 'demoPanel', 'gridSection', 'testPanel', 'tools', 'academyPanel', 'thermoPanel', 'exercisePanel', 'lessonsPanel', 'aiPanel', 'askPanel', 'newsPanel', 'aiSetPanel', 'lessonsAiPanel', 'stratPanel', 'liveStratPanel', 'btPanel'].forEach((id) => $(id).classList.remove('hidden'));
     setView(view);
     setStatus('', 'Łączę…');
     list.forEach((s) => S(s));
@@ -1325,9 +1560,9 @@
     connectWS(); connectBinance();
     (async () => { for (const s of list) { await loadProfile(s); renderCard(s); if (s === selected) renderHero(); } renderAll(); })().catch(() => {});
     clearInterval(pollTimer);
-    checkAllRules(); snapshotEquity(); renderDemo();
+    checkAllRules(); snapshotEquity(); renderDemo(); runLiveStrats();
     if (ls.get('ng_aiauto', false) && aiKey && ls.get('ng_ailast', '') !== today()) setTimeout(() => { runReport(); }, 15000);
-    pollTimer = setInterval(() => loadAll(false).then(() => { checkAllRules(); snapshotEquity(); renderDemo(); }).catch(() => {}), 60000);
+    pollTimer = setInterval(() => loadAll(false).then(() => { checkAllRules(); snapshotEquity(); renderDemo(); runLiveStrats(); }).catch(() => {}), 60000);
   }
 
   async function addSymbol() {
@@ -1359,6 +1594,9 @@
   $('tBuy').onclick = () => trade('buy');
   $('rCalc').onclick = calcSize;
   $('fSave').onclick = saveFees;
+  $('sSave').onclick = saveStrat;
+  $('btRun').onclick = runBacktest;
+  $('aiLessonsClear').onclick = () => { aiLessons = []; ls.set('ng_ailessons', aiLessons); renderAiLessons(); };
   $('fReset').onclick = () => { fees = JSON.parse(JSON.stringify(FEES_DEFAULT)); ls.set('ng_fees', fees); renderFees(); tMsg('Przywrócono domyślne prowizje.', 'up'); };
   renderFees();
   $('aiRun').onclick = runReport;
@@ -1388,7 +1626,7 @@
   $('addInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') addSymbol(); });
   $('sortSel').value = sortBy;
   $('sortSel').onchange = () => { sortBy = $('sortSel').value; ls.set(LS.sort, sortBy); renderGrid(); };
-  window.addEventListener('resize', () => { renderGrid(); bigChart(); eqChart(); drawGauge(true); });
+  window.addEventListener('resize', () => { renderGrid(); bigChart(); eqChart(); drawGauge(true); if (view === 'strategie') { renderLiveStrats(); if (window._btLast) drawBt(); } });
 
   if (!list.includes(selected)) selected = list[0];
   if (key) start(); else setStatus('', 'Wpisz klucz API, aby zacząć');
