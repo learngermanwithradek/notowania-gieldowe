@@ -45,6 +45,9 @@
   canvas { width: 100%; height: 240px; display: block; }
   .chart-title { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
 
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .tabs button { background: var(--panel); color: var(--muted); border: 1px solid var(--line); font-weight: 500; padding: 7px 13px; border-radius: 999px; font-size: 14px; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: #1a1205; border-color: var(--accent); font-weight: 600; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; cursor: pointer; transition: border-color .2s, transform .15s; position: relative; }
   .card:hover { border-color: var(--accent); }
@@ -70,6 +73,49 @@
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
   .ok { color: var(--up); font-weight: 600; } .bad { color: var(--down); font-weight: 600; } .wait { color: var(--muted); }
   footer { color: var(--muted); font-size: 12px; }
+  .demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .badge { background: rgba(240,168,58,.15); color: var(--accent); border: 1px solid rgba(240,168,58,.4); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+  .trade { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-top: 14px; }
+  .trade label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+  .trade select, .trade input { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; width: 100%; }
+  button.buy { background: var(--up); color: #04150b; } button.sell { background: var(--down); color: #1c0505; }
+  .msg { min-height: 1.4em; margin: 8px 0 0; font-size: 13px; }
+  .tablewrap { overflow-x: auto; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  details summary { cursor: pointer; color: var(--muted); margin-top: 14px; }
+  .mainnav { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px; position: sticky; top: 8px; z-index: 5; }
+  .mainnav button { flex: 1; background: transparent; color: var(--muted); font-weight: 600; padding: 10px 8px; border-radius: 10px; }
+  .mainnav button[aria-selected="true"] { background: linear-gradient(135deg, #f0a83a, #ffcf7a); color: #1a1205; box-shadow: 0 4px 18px rgba(240,168,58,.35); }
+  .viewoff { display: none !important; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rules label, .ex label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+  .rules input, .ex select, .ex input, .ex textarea { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; width: 100%; }
+  .ex textarea { min-height: 70px; resize: vertical; }
+  .gaugewrap { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 20px; align-items: center; }
+  @media (max-width: 720px) { .gaugewrap { grid-template-columns: 1fr; } }
+  #gauge { width: 100%; height: 190px; }
+  .gauge-label { text-align: center; font-size: 20px; font-weight: 700; margin-top: -6px; }
+  .bars { display: flex; flex-direction: column; gap: 8px; }
+  .barrow { display: grid; grid-template-columns: 170px 1fr 70px; gap: 10px; align-items: center; font-size: 13px; }
+  @media (max-width: 520px) { .barrow { grid-template-columns: 110px 1fr 60px; } }
+  .bartrack { position: relative; height: 10px; background: var(--panel2); border-radius: 6px; overflow: hidden; }
+  .bartrack i { position: absolute; top: 0; bottom: 0; border-radius: 6px; transition: all .8s cubic-bezier(.2,.8,.2,1); }
+  .bartrack::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); opacity: .5; }
+  .lesson { border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; background: var(--panel2); }
+  .lesson > summary { list-style: none; padding: 14px 16px; display: flex; justify-content: space-between; gap: 10px; color: var(--fg); font-weight: 600; margin: 0; }
+  .lesson > summary::-webkit-details-marker { display: none; }
+  .lesson .body { padding: 0 16px 16px; color: #cdd6e1; }
+  .lesson .body p, .lesson .body li { line-height: 1.6; }
+  .lesson .src { color: var(--muted); font-size: 12px; }
+  .quiz { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .quiz .q { margin: 12px 0 6px; font-weight: 600; color: var(--fg); }
+  .quiz button.opt { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--fg); border: 1px solid var(--line); font-weight: 500; margin: 6px 0; }
+  .quiz button.opt.good { border-color: var(--up); background: rgba(47,191,113,.15); }
+  .quiz button.opt.bad { border-color: var(--down); background: rgba(255,92,92,.12); }
+  .done-badge { color: var(--up); font-size: 13px; white-space: nowrap; }
+  .progress { height: 8px; background: var(--panel2); border-radius: 6px; overflow: hidden; margin: 8px 0 4px; }
+  .progress i { display: block; height: 100%; background: linear-gradient(90deg, #2fbf71, #f0a83a); width: 0; transition: width .8s; }
+  .warnbox { border: 1px solid rgba(240,168,58,.45); background: rgba(240,168,58,.08); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #f3d9a8; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -77,10 +123,16 @@
   <header>
     <div>
       <h1>Notowania giełdowe</h1>
-      <p class="sub">Anthropic i światowi giganci – kursy na żywo z Finnhub</p>
+      <p class="sub">Anthropic, światowi i chińscy giganci – kursy na żywo z Finnhub</p>
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Brak połączenia</span></div>
   </header>
+
+  <nav class="mainnav hidden" id="mainNav" role="tablist" aria-label="Widok">
+    <button type="button" role="tab" data-view="rynek" aria-selected="true">📈 Rynek</button>
+    <button type="button" role="tab" data-view="demo" aria-selected="false">💼 Konto demo</button>
+    <button type="button" role="tab" data-view="akademia" aria-selected="false">🎓 Akademia</button>
+  </nav>
 
   <section class="panel" id="keyPanel">
     <h2>Klucz API Finnhub</h2>
@@ -92,7 +144,7 @@
     <p class="hint">Klucz zostaje zapisany tylko w tej przeglądarce na Twoim komputerze. Darmowy klucz znajdziesz po zalogowaniu na finnhub.io w panelu „Dashboard”.</p>
   </section>
 
-  <section class="panel hidden" id="heroPanel">
+  <section class="panel hidden" id="heroPanel" data-view="rynek">
     <div class="hero">
       <div>
         <p class="hero-name" id="heroName">—</p>
@@ -102,7 +154,7 @@
           <div class="kpi"><span>Otwarcie</span><b id="kOpen">—</b></div>
           <div class="kpi"><span>Maks. dnia</span><b id="kHigh">—</b></div>
           <div class="kpi"><span>Min. dnia</span><b id="kLow">—</b></div>
-          <div class="kpi"><span>Poprzednie zamknięcie</span><b id="kPrev">—</b></div>
+          <div class="kpi"><span id="kPrevL">Poprzednie zamknięcie</span><b id="kPrev">—</b></div>
           <div class="kpi"><span>Kapitalizacja</span><b id="kCap">—</b></div>
           <div class="kpi"><span>Ostatnia transakcja</span><b id="kTime">—</b></div>
         </div>
@@ -114,7 +166,101 @@
     </div>
   </section>
 
-  <section class="hidden" id="gridSection">
+  <section class="panel hidden" id="demoPanel" data-view="demo">
+    <div class="demo-head">
+      <h2 style="margin:0">Konto demo <span class="badge">wirtualne pieniądze</span></h2>
+      <span class="hint" style="margin:0">Ćwiczenie inwestowania na prawdziwych kursach. Nic tu nie jest prawdziwym handlem.</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Wartość konta</span><b id="dTotal">—</b></div>
+      <div class="kpi"><span>Zysk / strata od startu</span><b id="dPnl">—</b></div>
+      <div class="kpi"><span>Gotówka</span><b id="dCash">—</b></div>
+      <div class="kpi"><span>Wartość akcji</span><b id="dInv">—</b></div>
+      <div class="kpi"><span>Kapitał startowy</span><b id="dStart">—</b></div>
+    </div>
+    <div class="trade">
+      <label>Spółka<select id="tSym"></select></label>
+      <label>Liczba akcji<input type="number" id="tQty" min="0" step="any" placeholder="np. 10"></label>
+      <label>albo kwota (USD)<input type="number" id="tAmt" min="0" step="any" placeholder="np. 1000"></label>
+      <button class="buy" id="tBuy">Kup</button>
+      <button class="sell" id="tSell">Sprzedaj</button>
+    </div>
+    <div class="rules">
+      <label>Stop loss (% poniżej ceny)<input type="number" id="rSL" min="0" step="any" placeholder="np. 8"></label>
+      <label>Take profit (% powyżej ceny)<input type="number" id="rTP" min="0" step="any" placeholder="np. 20"></label>
+      <label>Trailing stop (% od szczytu)<input type="number" id="rTR" min="0" step="any" placeholder="np. 10"></label>
+      <label>Ryzyko na transakcję (% konta)<input type="number" id="rRisk" min="0" step="any" value="1"></label>
+      <button class="ghost" id="rCalc" type="button">Oblicz liczbę akcji</button>
+    </div>
+    <div class="rules" style="grid-template-columns:1fr"><label>Dlaczego to robię? (zapisze się w dzienniku)<input type="text" id="tWhy" placeholder="np. silne wyniki, spadek po panice, test reguły…"></label></div>
+    <p class="msg" id="tMsg"></p>
+    <p class="hint" style="margin-top:2px">Stop loss, take profit i trailing stop wykonują się same, bez emocji, ale tylko wtedy, gdy ta strona jest otwarta. Na prawdziwym koncie takie zlecenia ustawia się u brokera.</p>
+    <h2 style="margin:14px 0 8px;font-size:15px">Twoje pozycje</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Spółka</th><th class="r">Liczba</th><th class="r">Śr. cena zakupu</th><th class="r">Cena teraz</th><th class="r">Wartość</th><th class="r">Zysk / strata</th><th>Zasady</th></tr></thead>
+      <tbody id="posBody"></tbody>
+    </table></div>
+    <p class="chart-title" style="margin-top:16px">Wartość konta w czasie (zapisywana co minutę, gdy strona jest otwarta)</p>
+    <div class="chartbox" style="min-height:200px"><canvas id="eqChart" style="height:200px" role="img" aria-label="Wykres wartości konta demo w czasie"></canvas></div>
+    <details>
+      <summary>Historia transakcji i ustawienia konta</summary>
+      <div class="tablewrap"><table style="margin-top:10px">
+        <thead><tr><th>Data</th><th>Typ</th><th>Spółka</th><th class="r">Liczba</th><th class="r">Cena</th><th class="r">Wartość</th><th>Powód</th></tr></thead>
+        <tbody id="txBody"></tbody>
+      </table></div>
+      <div class="row" style="margin-top:14px">
+        <input type="number" id="dNewStart" min="100" step="100" placeholder="Kapitał startowy, np. 100000" style="width:240px">
+        <button class="ghost" id="dReset">Zacznij od nowa</button>
+      </div>
+      <p class="hint">„Zacznij od nowa” kasuje pozycje i historię konta demo na tym urządzeniu. Konto demo jest zapisane tylko w tej przeglądarce.</p>
+    </details>
+  </section>
+
+  <section class="panel hidden" id="academyPanel" data-view="akademia">
+    <h2 style="margin:0 0 4px">🎓 Akademia inwestora</h2>
+    <p class="hint" style="margin:0">Ucz się oceniać rynek na prawdziwych danych, sprawdzaj swoje prognozy i ćwicz na koncie demo. Najpierw ryzyko, potem zysk.</p>
+    <div class="warnbox">Uczciwie: żadne narzędzie, kurs ani algorytm nie gwarantuje zarobku. Badania pokazują, że większość aktywnie handlujących osób prywatnych wypada gorzej niż zwykły fundusz indeksowy. Tu uczysz się myśleć jak zarządzający ryzykiem – na wirtualnych pieniądzach.</div>
+  </section>
+
+  <section class="panel hidden" id="thermoPanel" data-view="akademia">
+    <h2>🌡️ Termometr rynku (na żywo)</h2>
+    <div class="gaugewrap">
+      <div><canvas id="gauge" role="img" aria-label="Termometr nastrojów rynku od 0 do 100"></canvas><div class="gauge-label" id="gLabel">—</div></div>
+      <div class="bars" id="catBars"></div>
+    </div>
+    <p class="hint" id="gExplain"></p>
+    <details><summary>Jak liczony jest termometr?</summary>
+      <p class="hint">To prosty wskaźnik do nauki, a nie sygnał kupna. 60% wyniku to „szerokość rynku” – jaki odsetek obserwowanych spółek rośnie dziś. 40% to porównanie średniej zmiany akcji ze zmianą złota: gdy akcje rosną mocniej niż złoto, inwestorzy zwykle mają apetyt na ryzyko; gdy złoto zyskuje, a akcje tracą – szukają bezpieczeństwa. Wynik poniżej 35 = ostrożność, 35–65 = neutralnie, powyżej 65 = apetyt na ryzyko. Pokazuje tylko dzisiejszy dzień.</p>
+    </details>
+  </section>
+
+  <section class="panel hidden" id="exercisePanel" data-view="akademia">
+    <h2>🧭 Ćwiczenie: oceń sytuację i sprawdź się</h2>
+    <p class="hint" style="margin-top:0">Spójrz na termometr i kategorie, zapisz swoją ocenę i prognozę. Po wybranym czasie strona sama sprawdzi, czy miałeś rację.</p>
+    <div class="rules ex">
+      <label>Twoja ocena rynku dziś<select id="exView"><option value="risk">Apetyt na ryzyko</option><option value="neutral">Neutralnie</option><option value="safe">Ucieczka do bezpieczeństwa</option></select></label>
+      <label>Prognoza dla<select id="exSym"></select></label>
+      <label>Kierunek<select id="exDir"><option value="up">Wzrośnie</option><option value="down">Spadnie</option></select></label>
+      <label>Za ile dni sprawdzić<select id="exH"><option value="1">1 dzień</option><option value="5" selected>5 dni</option><option value="20">20 dni</option></select></label>
+    </div>
+    <div class="rules ex" style="grid-template-columns:1fr"><label>Uzasadnienie (co widzisz, co może się wydarzyć, co by Cię przekonało, że się mylisz?)<textarea id="exWhy"></textarea></label></div>
+    <div class="row" style="margin-top:10px"><button id="exSave">Zapisz ocenę</button><span class="msg" id="exMsg" style="margin:0"></span></div>
+    <h2 style="margin:18px 0 6px;font-size:15px">Dziennik ocen</h2>
+    <p class="hint" id="exStats" style="margin-top:0"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Data</th><th>Ocena</th><th>Prognoza</th><th class="r">Cena wtedy</th><th class="r">Zmiana</th><th>Wynik</th><th>Uzasadnienie</th></tr></thead>
+      <tbody id="exBody"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel hidden" id="lessonsPanel" data-view="akademia">
+    <h2>📚 Lekcje</h2>
+    <div class="progress"><i id="lProg"></i></div>
+    <p class="hint" id="lProgTxt" style="margin-top:0"></p>
+    <div id="lessons"></div>
+  </section>
+
+  <section class="hidden" id="gridSection" data-view="rynek">
     <div class="row" style="justify-content:space-between;margin-bottom:12px">
       <h2 style="margin:0;font-size:17px">Obserwowane spółki</h2>
       <div class="row">
@@ -127,10 +273,11 @@
         </select>
       </div>
     </div>
+    <div class="tabs" id="catTabs" role="tablist" aria-label="Kategorie"></div>
     <div class="grid" id="grid"></div>
   </section>
 
-  <section class="panel hidden" id="testPanel">
+  <section class="panel hidden" id="testPanel" data-view="rynek">
     <h2>Test połączenia</h2>
     <p class="hint" id="testSummary" style="margin:0 0 10px">Sprawdzam każdą spółkę…</p>
     <table>
@@ -139,19 +286,44 @@
     </table>
   </section>
 
-  <div class="row hidden" id="tools">
+  <div class="row hidden" id="tools" data-view="rynek">
     <button class="ghost" id="changeKey">Zmień klucz</button>
     <button class="ghost" id="toggleTest">Pokaż / ukryj test</button>
     <button class="ghost" id="resetList">Przywróć domyślną listę</button>
   </div>
 
-  <footer>Dane: Finnhub (darmowy plan, użytek prywatny). Ceny z WebSocket na żywo, uzupełniane co 60 s. To podgląd rynku, nie rekomendacja inwestycyjna.</footer>
+  <footer>Dane: akcje – Finnhub (darmowy plan, użytek prywatny); złoto i kryptowaluty – Binance (ceny w USDT ≈ USD, zmiana z 24 h). Złoto to token PAX Gold (≈ 1 uncja), srebro to fundusz ETF SLV. Ceny na żywo, uzupełniane co 60 s. To podgląd rynku i konto do ćwiczeń, nie rekomendacja inwestycyjna.</footer>
 </div>
 
+<script>/*LESSONS*/window.NG_LESSONS = [{"title": "Jak działa giełda i co porusza ceny", "paras": ["Akcja to udział we własności firmy. Jej cena zmienia się w każdej sekundzie, bo kupujący i sprzedający stale ustalają, ile są gotowi zapłacić. Cena nie mówi, ile firma jest „warta naprawdę”, tylko po ile ostatnio ktoś handlował.", "Na długą metę o cenie decydują zyski firmy i to, ile inwestorzy są gotowi za nie zapłacić. Na krótką metę ruchy wywołują wiadomości, stopy procentowe, nastroje i przepływy pieniędzy – dlatego jeden dzień potrafi wyglądać zupełnie przypadkowo.", "Kryptowaluty nie mają zysków ani dywidend. Ich cena zależy wyłącznie od popytu i podaży, dlatego zwykle zmienia się dużo gwałtowniej niż cena akcji."], "points": ["Cena = ostatnia transakcja, nie „prawdziwa wartość”.", "Krótki termin: wiadomości i emocje. Długi termin: zyski i stopy procentowe.", "W tym narzędziu zmiana akcji liczona jest od wczorajszego zamknięcia, a krypto i złota – z ostatnich 24 godzin."], "task": "Otwórz zakładkę Rynek, wybierz kategorię „Ropa i gaz” i porównaj dzisiejsze zmiany ze zmianą w kategorii „Technologia i AI”. Zapisz w Akademii jedną hipotezę, skąd ta różnica.", "src": "opis ogólny; dane w narzędziu: Finnhub i Binance.", "quiz": [{"q": "Co oznacza cena akcji widoczna na ekranie?", "a": ["Cenę ostatniej transakcji między kupującym a sprzedającym", "Wartość firmy wyliczoną przez giełdę", "Cenę ustaloną przez zarząd firmy"], "c": 0, "e": "Cena to po prostu ostatnia transakcja. Wartość firmy to osobna ocena, co do której inwestorzy się spierają."}, {"q": "Co zwykle najsilniej wpływa na cenę akcji w ciągu jednego dnia?", "a": ["Wiadomości, nastroje i przepływy pieniędzy", "Wyłącznie roczny zysk firmy", "Liczba pracowników"], "c": 0, "e": "W krótkim terminie dominują wiadomości i emocje. Zyski firmy działają głównie w dłuższym okresie."}, {"q": "Dlaczego kryptowaluty są zwykle bardziej zmienne niż akcje dużych firm?", "a": ["Bo ich cena zależy tylko od popytu i podaży – nie stoją za nimi zyski ani dywidendy", "Bo handluje się nimi tylko w dni robocze", "Bo ich cenę ustala bank centralny"], "c": 0, "e": "Bez zysków i dywidend nie ma „kotwicy” wyceny, więc nastroje przesuwają cenę mocniej."}]}, {"title": "Uczciwie o szansach: co mówią badania", "paras": ["Zanim zaczniesz szukać zysków, poznaj punkt wyjścia. W badaniu Barbera i Odeana (66 465 gospodarstw domowych w USA, lata 1991–1996) osoby handlujące najczęściej zarabiały średnio 11,4% rocznie, podczas gdy rynek dał 17,9%. Im więcej transakcji, tym gorszy wynik – głównie przez koszty i nadmierną pewność siebie.", "W Brazylii zbadano wszystkie osoby, które zaczęły day trading na kontraktach indeksowych w latach 2013–2015 i wytrwały co najmniej 300 dni: 97% straciło pieniądze, a tylko około 0,5% zarobiło więcej niż początkująca kasjerka w banku.", "Europejski nadzór ESMA podał w 2018 roku, że 74–89% rachunków detalicznych handlujących kontraktami CFD traci pieniądze. Nawet profesjonaliści przegrywają z indeksem: według raportu SPIVA (połowa 2026) ok. 9 na 10 aktywnych funduszy dużych spółek w USA wypadło gorzej niż S&P 500 w okresie 15 i 20 lat.", "Wniosek nie brzmi „nie da się”, tylko: przewaga jest rzadka, koszty i emocje są wrogiem, a tani fundusz indeksowy to poprzeczka, którą trzeba przeskoczyć."], "points": ["Częste handlowanie statystycznie obniża wynik.", "Day trading: w badaniu brazylijskim 97% traciło.", "Większość funduszy aktywnych przegrywa z indeksem w długim okresie.", "Twój wynik na koncie demo porównuj z zachowaniem całego rynku, nie z zerem."], "task": "Na koncie demo kup za 10% kapitału fundusz lub szeroki koszyk dużych spółek i nie ruszaj go. To Twoja „poprzeczka”: każda aktywna strategia powinna wypaść lepiej niż on.", "src": "Barber & Odean, Journal of Finance 2000; Chague, De-Losso & Giovannetti, FGV EESP 2019/2020; ESMA, 27.03.2018; S&P Dow Jones Indices, SPIVA U.S. Mid-Year 2026.", "quiz": [{"q": "W badaniu Barbera i Odeana najczęściej handlujący zarabiali rocznie:", "a": ["Mniej niż rynek (11,4% wobec 17,9%)", "Dwa razy więcej niż rynek", "Dokładnie tyle samo co rynek"], "c": 0, "e": "Częste transakcje obniżały wynik – koszty i nadmierna pewność siebie zjadały zysk."}, {"q": "Jaki odsetek wytrwałych day traderów w badaniu brazylijskim stracił pieniądze?", "a": ["Około 97%", "Około 50%", "Około 10%"], "c": 0, "e": "97% straciło, a tylko ok. 0,5% zarabiało więcej niż kasjerka na start."}, {"q": "Co jest sensowną „poprzeczką” do oceny własnej strategii?", "a": ["Wynik szerokiego rynku, np. funduszu indeksowego", "Zero – każdy zysk to sukces", "Najlepszy wynik znajomego"], "c": 0, "e": "Jeśli strategia nie bije taniego indeksu, prościej i bezpieczniej byłoby kupić indeks."}]}, {"title": "Ryzyko na transakcję i wielkość pozycji", "paras": ["Profesjonalista najpierw pyta „ile mogę stracić?”, a dopiero potem „ile mogę zarobić?”. Popularna zasada praktyków (m.in. Alexander Elder, reguła 2%) mówi: na jednej transakcji nie ryzykuj więcej niż 1–2% kapitału. To konwencja ostrożności, a nie udowodnione naukowo optimum.", "Wielkość pozycji liczy się wzorem: liczba akcji = (kapitał × ryzyko %) ÷ (cena wejścia − poziom stop loss). Przykład: konto 20 000, ryzyko 2% = 400. Wejście 10,00, stop 9,25, czyli 0,75 straty na akcji → 400 ÷ 0,75 = 533 akcje.", "Elder dodaje regułę 6%: gdy łączne ryzyko otwartych pozycji sięga 6% konta, nie otwierasz nowych. Dzięki temu seria porażek nie zniszczy konta – nawet 10 nieudanych transakcji po 1% to ok. 10% straty, a nie bankructwo."], "points": ["Najpierw ustal stop loss, potem licz wielkość pozycji.", "1–2% ryzyka na transakcję to ostrożna konwencja praktyków.", "Realna strata może być większa niż wynika ze wzoru (luki cenowe, poślizg)."], "task": "W Koncie demo wpisz stop loss (np. 8%) i ryzyko 1%, kliknij „Oblicz liczbę akcji” i porównaj, ile kupiłbyś „na oko”, a ile wynika z rachunku.", "src": "A. Elder, The New Trading for a Living (2014); przykład obliczeń wg incrediblecharts.com (2% rule).", "quiz": [{"q": "Konto 10 000 USD, ryzyko 1%, wejście 50, stop loss 45. Ile akcji kupić?", "a": ["20 akcji", "200 akcji", "2 akcje"], "c": 0, "e": "Ryzyko = 100 USD; strata na akcji = 5 USD; 100 ÷ 5 = 20 akcji."}, {"q": "Co ustalasz najpierw?", "a": ["Poziom stop loss i kwotę, którą jesteś gotów stracić", "Kwotę, którą chcesz zarobić", "Liczbę akcji, która „dobrze wygląda”"], "c": 0, "e": "Wielkość pozycji wynika z ryzyka i odległości do stopu – nie odwrotnie."}, {"q": "Reguła 1–2% to:", "a": ["Konwencja ostrożności stosowana przez praktyków", "Prawo ustanowione przez giełdę", "Naukowo udowodniona optymalna wartość"], "c": 0, "e": "To praktyczna zasada ograniczania strat, nie wynik badań nad optimum."}]}, {"title": "Stop loss, take profit i trailing stop", "paras": ["Stop loss to zlecenie, które zamyka pozycję, gdy cena spadnie do ustalonego poziomu. Take profit zamyka ją z zyskiem po wzroście do celu. Trailing stop „idzie” za ceną w górę i sprzedaje, gdy kurs cofnie się o określony procent od szczytu.", "Ważne: po osiągnięciu poziomu stop zwykle zamienia się w zlecenie po cenie rynkowej. Amerykańska komisja SEC ostrzega, że w szybkim rynku realizacja może znacząco odbiegać od ceny stop. Gdy kurs otworzy się z luką (np. po złych wiadomościach w nocy), sprzedasz dużo niżej. Zlecenie stop-limit chroni cenę, ale może się w ogóle nie wykonać.", "W tym narzędziu zasady działają automatycznie, bez emocji – ale tylko wtedy, gdy strona jest otwarta. Prawdziwe zlecenia ustawia się u brokera, gdzie działają cały czas."], "points": ["Stop loss ogranicza stratę, ale nie gwarantuje ceny wyjścia.", "Trailing stop chroni wypracowany zysk.", "Zbyt ciasny stop = częste „wybicie” przez zwykłe wahania."], "task": "Kup na koncie demo dwie spółki z różnymi stopami (np. 3% i 10%). Po tygodniu sprawdź w historii transakcji, który stop zadziałał i czy było to „wybicie” przez szum, czy realny spadek.", "src": "SEC, Investor Bulletin: Stop, Stop-Limit and Trailing Stop Orders; FINRA Regulatory Notice 16-19.", "quiz": [{"q": "Kupiłeś po 100 z trailing stopem 10%. Kurs doszedł do 130, potem spada. Przy jakiej cenie nastąpi sprzedaż?", "a": ["117", "90", "120"], "c": 0, "e": "10% od szczytu 130 to 13, więc 130 − 13 = 117."}, {"q": "Dlaczego stop loss może zrealizować się gorzej niż ustalona cena?", "a": ["Bo po aktywacji staje się zleceniem rynkowym, a cena może przeskoczyć (luka, poślizg)", "Bo broker zawsze pobiera karę", "To niemożliwe – stop zawsze wykonuje się dokładnie po cenie"], "c": 0, "e": "SEC wskazuje, że w szybkim rynku realizacja może znacząco odbiegać od ceny stop."}, {"q": "Czym ryzykuje bardzo ciasny stop loss (np. 1% na akcji zmiennej spółki)?", "a": ["Częstym wyrzucaniem z pozycji przez zwykłe wahania", "Brakiem jakiejkolwiek ochrony", "Niczym – im ciaśniej, tym lepiej"], "c": 0, "e": "Zwykły dzienny szum może przekraczać 1%, więc stop zadziała, zanim pomysł zdąży się sprawdzić."}]}, {"title": "Dywersyfikacja: nie wszystkie jajka w jednym koszyku", "paras": ["Każda spółka niesie własne ryzyko: zły wynik, proces sądowy, odejście prezesa. Rozkładając pieniądze na wiele spółek z różnych branż, zmniejszasz wpływ pojedynczej wpadki na całe konto.", "Ile spółek to „dość”? Badania się różnią: Evans i Archer (1968) mówili o ok. 10, Statman (1987) o co najmniej 30–40. Późniejsze prace pokazały, że z czasem potrzeba więcej spółek dla tego samego efektu. Bezpieczna odpowiedź: 20–30 i więcej z różnych branż – albo fundusz indeksowy.", "Dywersyfikacja nie chroni przed spadkiem całego rynku. W kryzysie wiele aktywów spada razem – dlatego ludzie trzymają też obligacje, gotówkę czy złoto."], "points": ["Różne branże i regiony > wiele podobnych spółek.", "10 spółek technologicznych to wciąż jeden zakład na technologię.", "Dywersyfikacja zmniejsza ryzyko pojedynczej firmy, nie ryzyko rynku."], "task": "Sprawdź pozycje na koncie demo: z ilu kategorii pochodzą (zakładki w Rynku)? Jeśli z jednej – dodaj ekspozycję na inną i zapisz w dzienniku dlaczego.", "src": "Evans & Archer, Journal of Finance 1968; Statman, JFQA 1987; Campbell, Lettau, Malkiel & Xu, Journal of Finance 2001.", "quiz": [{"q": "Masz 10 spółek, wszystkie z branży AI. Czy portfel jest dobrze zdywersyfikowany?", "a": ["Nie – to wciąż jeden zakład na jedną branżę", "Tak – 10 spółek to zawsze dość", "Tak, jeśli spółki są duże"], "c": 0, "e": "Spółki z jednej branży reagują podobnie na te same wiadomości."}, {"q": "Przed czym dywersyfikacja w spółkach NIE chroni?", "a": ["Przed spadkiem całego rynku w kryzysie", "Przed bankructwem jednej firmy", "Przed złym wynikiem jednej spółki"], "c": 0, "e": "Ryzyko rynku dotyczy wszystkich akcji naraz."}, {"q": "Co mówią badania o liczbie spółek potrzebnej do dywersyfikacji?", "a": ["Wyniki się różnią – od ok. 10 do 30–40 i więcej", "Wystarczą 2 spółki", "Wszystkie badania podają dokładnie 15"], "c": 0, "e": "Odpowiedź zależy od okresu i metody – dlatego wielu wybiera po prostu fundusz indeksowy."}]}, {"title": "Sygnały ostrzegawcze kryzysu", "paras": ["Odwrócona krzywa rentowności (oprocentowanie obligacji 3-miesięcznych USA wyższe niż 10-letnich) poprzedzała każdą recesję w USA od lat 50. – zwykle o 6–17 miesięcy. Ale uwaga: krzywa była odwrócona od października 2022 do grudnia 2024, a recesji w USA (według stanu danych na 2026) nie ogłoszono. Sygnał to nie wyrok.", "VIX, czyli „indeks strachu”, mierzy oczekiwaną zmienność rynku. Praktycy umownie traktują ok. 20 jako normę, powyżej 30 jako podwyższony niepokój, powyżej 40 jako skrajny. Rekordowe zamknięcie to 82,69 (16 marca 2020), w 2008 roku ok. 80,9.", "Spread obligacji śmieciowych (high yield) pokazuje, ile dodatkowego oprocentowania żądają inwestorzy od firm o słabszej wiarygodności. W marcu 2020 sięgnął ok. 10,9 punktu procentowego, w grudniu 2008 ok. 20. Pod koniec grudnia 2026 wynosił 3,55 – czyli spokojnie."], "points": ["Żaden pojedynczy wskaźnik nie przewiduje kryzysu na pewno.", "Patrz na kilka sygnałów naraz i na ich kierunek.", "Nikt nie zna momentu kryzysu – lepiej mieć plan niż prognozę."], "task": "Zapisz w ćwiczeniu „Oceń sytuację”, co by musiało się wydarzyć (jakie sygnały), żebyś uznał, że rynek wchodzi w kryzys. Wróć do tego zapisu za miesiąc.", "src": "Federal Reserve Bank of St. Louis (2023) i San Francisco (Economic Letter); BMO Economics; Fed Notes (2020); dane FRED (USREC, BAMLH0A0HYM2); SIFMA, InvestmentNews (VIX).", "quiz": [{"q": "Krzywa rentowności w USA była odwrócona w latach 2022–2024. Co nastąpiło potem?", "a": ["Do 2026 r. nie ogłoszono recesji w USA – sygnał tym razem nie zadziałał (przynajmniej dotąd)", "Natychmiastowy krach", "Recesja zaczęła się w 2023 roku"], "c": 0, "e": "To dobry przykład, że wskaźnik o świetnej historii też może się mylić albo działać z dużym opóźnieniem."}, {"q": "VIX na poziomie 45 oznacza zwykle:", "a": ["Bardzo wysoki strach na rynku", "Spokojny rynek", "Że akcje na pewno wzrosną jutro"], "c": 0, "e": "Umownie powyżej 40 to skrajny niepokój – takie poziomy widziano w 2008 i 2020 roku."}, {"q": "Jak najrozsądniej używać sygnałów kryzysu?", "a": ["Obserwować kilka naraz i mieć z góry plan działania", "Sprzedać wszystko przy pierwszym sygnale", "Ignorować je całkowicie"], "c": 0, "e": "Pojedyncze sygnały się mylą; plan chroni przed paniką."}]}, {"title": "Krachy w historii: jak głęboko i jak długo", "paras": ["Spadki są normalną częścią rynku. Największe spadki indeksu S&P 500 (sama cena, bez dywidend):", "1929–1932: −86%, powrót do szczytu dopiero ok. 1954 roku. 2000–2002 (bańka internetowa): −49%, powrót ok. 2007. 2007–2009 (kryzys finansowy): −57%, powrót ok. 2013. 2020 (pandemia): −34% w miesiąc, powrót już w sierpniu 2020. 2022: ok. −25%, powrót w styczniu 2024.", "Z dywidendami i reinwestycją powroty były krótsze, ale lekcja zostaje: po krachu trzeba czasem czekać latami. Kto musiał sprzedać na dnie (bo pożyczył albo potrzebował pieniędzy), utrwalał stratę."], "points": ["Spadki o 20–50% zdarzały się wielokrotnie.", "Czas powrotu bywał od kilku miesięcy do kilkunastu lat.", "Najgorsze, co można zrobić: inwestować pieniądze, których za chwilę będziesz potrzebować."], "task": "Policz na koncie demo: gdyby Twój portfel spadł o 50% jak w 2008 roku, ile byś stracił w USD? Zapisz w dzienniku, czy byłbyś w stanie to przetrwać spokojnie.", "src": "Kiplinger, Motley Fool, NPR (18.08.2020), Axios (19.01.2024) – daty powrotów z lat 1929, 2000 i 2007 według źródeł wtórnych.", "quiz": [{"q": "O ile spadł S&P 500 w kryzysie 2007–2009?", "a": ["Ok. 57%", "Ok. 10%", "Ok. 90%"], "c": 0, "e": "Spadek od szczytu w październiku 2007 do dna w marcu 2009 wyniósł ok. 56,8%."}, {"q": "Który krach miał najszybszy powrót do szczytu?", "a": ["2020 – pandemia (ok. 6 miesięcy)", "1929–1932", "2000–2002"], "c": 0, "e": "Po spadku o 34% indeks wrócił na szczyt już w sierpniu 2020."}, {"q": "Jaki wniosek z historii krachów jest najważniejszy dla prywatnego inwestora?", "a": ["Nie inwestować pieniędzy, których wkrótce będzie potrzebował", "Krachy się już nie zdarzają", "Zawsze sprzedawać wszystko po spadku o 5%"], "c": 0, "e": "Kto musi sprzedać na dnie, zamienia chwilową stratę w trwałą."}]}, {"title": "Psychologia: Twój największy przeciwnik", "paras": ["Awersja do strat: strata boli mniej więcej dwa razy mocniej niż cieszy zysk tej samej wielkości (Tversky i Kahneman oszacowali 2,25; nowsza metaanaliza z 2024 r. ok. 2, choć wartość jest dyskutowana). Przez to trzymamy przegrane pozycje, „żeby się odegrać”.", "Efekt dyspozycji: inwestorzy sprzedają zyskowne akcje ok. 1,5 raza chętniej niż stratne (Odean, 10 000 rachunków). Czyli tniemy zyski za wcześnie, a straty trzymamy za długo – dokładnie odwrotnie, niż trzeba.", "Nadmierna pewność siebie: w badaniu Barbera i Odeana mężczyźni handlowali o 45% częściej niż kobiety i przez to obniżali sobie roczny wynik bardziej. Ekstrapolacja: po wzrostach ludzie spodziewają się dalszych wzrostów – akurat wtedy, gdy przyszłe stopy zwrotu bywają niższe."], "points": ["Zasady ustalone przed transakcją chronią przed emocjami w trakcie.", "Strata to informacja, nie osobista porażka.", "Zapisuj „dlaczego” przy każdej decyzji – potem sprawdzaj, czy powód był dobry."], "task": "Przy następnej transakcji demo wypełnij pole „Dlaczego to robię?” i ustaw stop loss od razu. Po tygodniu przeczytaj swoje uzasadnienia i oceń je chłodnym okiem.", "src": "Tversky & Kahneman 1992; Brown, Imai, Vieider & Camerer, Journal of Economic Literature 2024; Odean, Journal of Finance 1998; Barber & Odean 2001; Greenwood & Shleifer, Review of Financial Studies 2014.", "quiz": [{"q": "Efekt dyspozycji oznacza, że inwestorzy:", "a": ["Sprzedają zyskowne akcje zbyt wcześnie, a stratne trzymają zbyt długo", "Kupują tylko spółki z ulubionej branży", "Zawsze sprzedają w grudniu"], "c": 0, "e": "Odean pokazał, że zyski realizowano ok. 1,5 raza chętniej niż straty."}, {"q": "Jak najlepiej ograniczyć wpływ emocji?", "a": ["Ustalić stop loss, cel i wielkość pozycji przed wejściem i zapisać powód", "Częściej sprawdzać kursy", "Podwajać pozycję po każdej stracie"], "c": 0, "e": "Decyzje podjęte na spokojnie, przed transakcją, chronią przed paniką i chciwością."}, {"q": "Awersja do strat oznacza, że:", "a": ["Strata boli ok. dwa razy mocniej niż cieszy równy jej zysk", "Ludzie nie lubią zysków", "Straty są zawsze mniejsze niż zyski"], "c": 0, "e": "Dlatego łatwo „trzymać do odrobienia” pozycję, której już nie kupiłbyś dziś."}]}, {"title": "Twój proces: ocena → plan → zapis → przegląd", "paras": ["Dobrzy inwestorzy oceniają decyzje, a nie tylko wyniki. Dobra decyzja może dać stratę, a zła – przypadkiem zysk. Dopiero wiele zapisanych decyzji pokazuje, czy masz przewagę.", "Proces w tym narzędziu: 1) spójrz na Termometr rynku i kategorie, 2) zapisz ocenę i prognozę w ćwiczeniu, 3) jeśli wchodzisz w transakcję demo – ustaw stop loss, wielkość pozycji z ryzyka i powód, 4) co tydzień przejrzyj dziennik: co się sprawdziło, co nie i dlaczego.", "Po 30–50 sprawdzonych prognozach zobaczysz, czy trafiasz wyraźnie częściej niż w 50% przypadków (rzut monetą). Jeśli nie – to też cenna wiedza, która chroni prawdziwe pieniądze."], "points": ["Oceniaj jakość decyzji, nie pojedynczy wynik.", "Bez zapisów nie ma nauki – pamięć upiększa przeszłość.", "Na prawdziwe pieniądze przejdź dopiero, gdy demo przez wiele miesięcy bije prosty indeks."], "task": "Ustal sobie stały termin (np. niedziela 15 minut) na przegląd dziennika ocen i historii transakcji demo.", "src": "zasady pracy z dziennikiem inwestycyjnym – opis ogólny.", "quiz": [{"q": "Kiedy ma sens przejście z konta demo na prawdziwe pieniądze?", "a": ["Gdy przez długi czas, na wielu transakcjach, wynik demo jest lepszy niż prosty indeks", "Po pierwszym tygodniu z zyskiem", "Gdy znajomy poleci spółkę"], "c": 0, "e": "Krótki okres i kilka transakcji to głównie przypadek."}, {"q": "Twoja prognoza była trafna, ale opierała się na plotce. To była:", "a": ["Słaba decyzja z dobrym wynikiem – szczęście", "Dobra decyzja, bo wyszło", "Dowód, że masz przewagę"], "c": 0, "e": "Liczy się jakość uzasadnienia i to, czy powtarzalnie działa."}, {"q": "Ile prognoz warto zebrać, zanim ocenisz swoją skuteczność?", "a": ["Co najmniej kilkadziesiąt", "Jedną", "Trzy"], "c": 0, "e": "Przy kilku próbach wynik 70% może być czystym przypadkiem."}]}];/*/LESSONS*/</script>
 <script>
 (() => {
-  const DEFAULT = ['ANT','NVDA','MSFT','AAPL','GOOGL','AMZN','META','AVGO','TSLA','TSM','BRK.B','LLY','WMT','ASML','SAP','TCEHY'];
-  const LS = { key: 'ng_key', list: 'ng_list', prof: 'ng_profiles', sel: 'ng_sel', sort: 'ng_sort' };
+  // Kategorie (kolejność = kolejność zakładek). Krypto i złoto z Binance, reszta z Finnhub.
+  const CATS = [
+    ['tech', 'Technologia i AI', ['ANT','NVDA','MSFT','AAPL','GOOGL','AMZN','META','AVGO','TSLA','TSM','ASML','SAP']],
+    ['oil', 'Ropa i gaz', ['XOM','CVX','SHEL','TTE','COP','BP','E','ORLNY']],
+    ['power', 'Energetyka i przemysł', ['NEE','CEG','VST','GEV','CCJ','FSLR','ETN','SIEGY','SMERY']],
+    ['fin', 'Finanse i inne', ['BRK.B','BLK','LLY','WMT']],
+    ['china', 'Chiny', ['TCEHY','BABA','PDD','JD','BIDU','NTES','XIACY','BYDDY']],
+    ['raw', 'Złoto, srebro i krypto', ['ZŁOTO','SLV','BTC','ETH','BNB','XRP','SOL','TRX']]
+  ];
+  const CAT_OF = {}; CATS.forEach(([id, , syms]) => syms.forEach((x) => { CAT_OF[x] = id; }));
+  const DEFAULT = CATS.flatMap((c) => c[2]);
+  const ADDED_V2 = ['BLK','BABA','PDD','JD','BIDU','NTES','XIACY','BYDDY'];
+  const ADDED_V3 = DEFAULT.slice();
+  // Binance (bez klucza): para do USDT ≈ USD
+  const CRYPTO = {
+    'ZŁOTO': { pair: 'PAXGUSDT', name: 'Złoto – PAX Gold (≈ 1 uncja)' },
+    BTC: { pair: 'BTCUSDT', name: 'Bitcoin' }, ETH: { pair: 'ETHUSDT', name: 'Ethereum' },
+    BNB: { pair: 'BNBUSDT', name: 'BNB' }, XRP: { pair: 'XRPUSDT', name: 'XRP' },
+    SOL: { pair: 'SOLUSDT', name: 'Solana' }, TRX: { pair: 'TRXUSDT', name: 'TRON' }
+  };
+  const NO_CAP = { SLV: true };
+  const NAME_OVERRIDE = { SLV: 'Srebro – iShares Silver Trust (ETF)', ORLNY: 'ORLEN S.A. (ADR)' };
+  const isCrypto = (x) => Object.prototype.hasOwnProperty.call(CRYPTO, x);
+  const BINANCE = 'https://api.binance.com/api/v3';
+  const LS = { key: 'ng_key', list: 'ng_list', prof: 'ng_profiles', sel: 'ng_sel', sort: 'ng_sort', ver: 'ng_ver',
+               demo: 'ng_demo' };
   const API = 'https://finnhub.io/api/v1';
   const $ = (id) => document.getElementById(id);
   const ls = {
@@ -171,6 +343,10 @@
 
   let key = ls.get(LS.key, '');
   let list = ls.get(LS.list, DEFAULT.slice());
+  if (ls.get(LS.ver, 1) < 2) { ADDED_V2.forEach((s) => { if (!list.includes(s)) list.push(s); }); ls.set(LS.list, list); ls.set(LS.ver, 2); }
+  if (ls.get(LS.ver, 1) < 3) { ADDED_V3.forEach((s) => { if (!list.includes(s)) list.push(s); }); ls.set(LS.list, list); ls.set(LS.ver, 3); }
+  let catFilter = ls.get('ng_cat', 'all');
+  let view = ls.get('ng_view', 'rynek');
   let profiles = ls.get(LS.prof, {});
   let selected = ls.get(LS.sel, 'ANT');
   let sortBy = ls.get(LS.sort, 'cap');
@@ -185,7 +361,18 @@
     $('statusText').textContent = text;
   }
 
+  // Darmowy plan Finnhub: 60 zapytań/min – trzymamy się 55/min
+  const callTimes = [];
+  async function throttle() {
+    for (;;) {
+      const now = Date.now();
+      while (callTimes.length && now - callTimes[0] > 60000) callTimes.shift();
+      if (callTimes.length < 55) { callTimes.push(now); return; }
+      await sleep(60000 - (now - callTimes[0]) + 50);
+    }
+  }
   async function api(path) {
+    await throttle();
     const url = API + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(key);
     const r = await fetch(url);
     if (r.status === 401) throw new Error('Nieprawidłowy klucz API (401).');
@@ -198,6 +385,7 @@
 
   async function loadQuote(s) {
     const st = S(s);
+    if (isCrypto(s)) return;
     try {
       const q = await api('/quote?symbol=' + encodeURIComponent(s));
       if (!q || (!q.c && !q.pc)) { st.quoteOk = false; st.note = 'Finnhub nie zwraca notowań dla tego symbolu.'; return; }
@@ -210,25 +398,67 @@
 
   async function loadProfile(s, force) {
     const st = S(s);
+    if (isCrypto(s)) { st.name = CRYPTO[s].name; st.profOk = true; return; }
     const c = profiles[s];
-    if (!force && c && Date.now() - c.at < 24 * 3600e3) { st.profOk = !!c.name; st.name = c.name; st.shares = c.shares; return; }
+    const ov = NAME_OVERRIDE[s];
+    if (!force && c && Date.now() - c.at < 24 * 3600e3) { st.profOk = !!(c.name || ov); st.name = ov || c.name; st.shares = NO_CAP[s] ? null : c.shares; return; }
     try {
       const p = await api('/stock/profile2?symbol=' + encodeURIComponent(s));
-      if (p && p.name) {
-        st.profOk = true; st.name = p.name; st.shares = p.shareOutstanding;
+      if (p && (p.name || ov)) {
+        st.profOk = true; st.name = ov || p.name; st.shares = NO_CAP[s] ? null : p.shareOutstanding;
+        p.name = st.name; p.shareOutstanding = st.shares;
         profiles[s] = { name: p.name, shares: p.shareOutstanding, at: Date.now() };
       } else { st.profOk = false; profiles[s] = { name: null, shares: null, at: Date.now() }; }
       ls.set(LS.prof, profiles);
     } catch (e) { st.profOk = false; if (!st.note) st.note = e.message; }
   }
 
+  async function loadCrypto() {
+    const syms = list.filter(isCrypto); if (!syms.length) return;
+    const pairs = syms.map((x) => CRYPTO[x].pair);
+    try {
+      const r = await fetch(BINANCE + '/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(pairs)));
+      if (!r.ok) throw new Error('Binance: błąd ' + r.status);
+      const arr = await r.json();
+      const by = {}; arr.forEach((x) => { by[x.symbol] = x; });
+      syms.forEach((x) => {
+        const st = S(x); const d = by[CRYPTO[x].pair]; st.name = CRYPTO[x].name; st.profOk = true;
+        if (!d) { st.quoteOk = false; st.note = 'Binance nie zwraca tej pary.'; return; }
+        st.quoteOk = true; st.note = ''; st.pc = +d.openPrice; st.o = +d.openPrice; st.h = +d.highPrice; st.l = +d.lowPrice;
+        if (!st.wsPrice) { st.price = +d.lastPrice; st.t = d.closeTime; }
+        pushHist(x, st.t || Date.now(), st.price);
+      });
+    } catch (e) { syms.forEach((x) => { const st = S(x); st.quoteOk = false; st.note = 'Binance niedostępny: ' + e.message; }); }
+  }
+
   async function loadAll(withProfiles) {
-    for (const s of list) {
-      await loadQuote(s);
-      if (withProfiles) await loadProfile(s);
-      await sleep(120);
-    }
+    await loadCrypto();
+    const stocks = list.filter((x) => !isCrypto(x));
+    for (const s of stocks) await loadQuote(s);
     renderAll();
+    if (withProfiles) { for (const s of list) await loadProfile(s); renderAll(); }
+  }
+
+  let bws = null, bwsRetry = 0;
+  function connectBinance() {
+    if (bws) { try { bws.onclose = null; bws.close(); } catch (e) {} }
+    const syms = list.filter(isCrypto); if (!syms.length) return;
+    const streams = syms.map((x) => CRYPTO[x].pair.toLowerCase() + '@miniTicker').join('/');
+    bws = new WebSocket('wss://stream.binance.com:9443/stream?streams=' + streams);
+    bws.onopen = () => { bwsRetry = 0; };
+    bws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      const d = m && m.data; if (!d || !d.s) return;
+      const sym = syms.find((x) => CRYPTO[x].pair === d.s); if (!sym) return;
+      const st = S(sym); const prev = st.price;
+      st.price = +d.c; st.pc = +d.o; st.h = +d.h; st.l = +d.l; st.t = d.E; st.wsPrice = true; st.quoteOk = true;
+      pushHist(sym, d.E, st.price);
+      renderCard(sym, prev);
+      if (sym === selected) renderHero();
+      if (demo.pos[sym]) { checkRules(sym); demoTick(); }
+    };
+    bws.onclose = () => { setTimeout(() => { if (key) connectBinance(); }, Math.min(30000, 2000 * 2 ** bwsRetry++)); };
+    bws.onerror = () => {};
   }
 
   function pushHist(s, t, p) {
@@ -242,7 +472,7 @@
     ws = new WebSocket('wss://ws.finnhub.io?token=' + encodeURIComponent(key));
     ws.onopen = () => {
       wsRetry = 0;
-      list.forEach((s) => ws.send(JSON.stringify({ type: 'subscribe', symbol: s })));
+      list.filter((s) => !isCrypto(s)).forEach((s) => ws.send(JSON.stringify({ type: 'subscribe', symbol: s })));
       setStatus('live', 'Na żywo');
     };
     ws.onmessage = (ev) => {
@@ -260,6 +490,7 @@
         pushHist(s, d.t, d.p);
         renderCard(s, prev);
         if (s === selected) renderHero();
+        if (demo.pos[s]) { checkRules(s); demoTick(); }
       }
     };
     ws.onclose = () => {
@@ -273,10 +504,13 @@
   // ---------- rysowanie ----------
   function chgOf(st) { return st.price != null && st.pc ? ((st.price - st.pc) / st.pc) * 100 : null; }
   // ADR: ile akcji spółki przypada na 1 kwit notowany w USA (Finnhub podaje liczbę akcji spółki)
-  const ADR_RATIO = { TSM: 5 };
+  // Źródła: raporty 20-F/SEC, komunikaty banków depozytariuszy (sprawdzone 28.12.2026). null = przelicznik niepewny → bez kapitalizacji.
+  const ADR_RATIO = { TSM: 5, BABA: 8, PDD: 4, JD: 2, BIDU: 8, NTES: 5, XIACY: 5, BYDDY: null,
+                      SHEL: 2, BP: 6, E: 2, SIEGY: 0.5, SMERY: 0.2, ORLNY: 0.5 };
   function capOf(st) {
     if (!st.shares || !st.price) return null;
     const sym = Object.keys(state).find((k) => state[k] === st);
+    if (sym in ADR_RATIO && ADR_RATIO[sym] == null) return null;
     return (st.shares / (ADR_RATIO[sym] || 1)) * st.price;
   }
 
@@ -323,7 +557,9 @@
     chEl.className = 'hero-chg ' + (ch > 0 ? 'up' : ch < 0 ? 'down' : '');
     $('kOpen').textContent = num(st.o); $('kHigh').textContent = num(st.h); $('kLow').textContent = num(st.l);
     $('kPrev').textContent = num(st.pc); $('kCap').textContent = cap(capOf(st)); $('kTime').textContent = time(st.t);
-    $('chartTitle').textContent = 'Kurs ' + selected + ' od otwarcia tej strony (przerywana linia: poprzednie zamknięcie)';
+    const cr = isCrypto(selected);
+    $('kPrevL').textContent = cr ? 'Cena 24 h temu' : 'Poprzednie zamknięcie';
+    $('chartTitle').textContent = 'Kurs ' + selected + ' od otwarcia tej strony (przerywana linia: ' + (cr ? 'cena 24 h temu' : 'poprzednie zamknięcie') + ')';
     bigChart();
   }
 
@@ -355,7 +591,7 @@
     el.querySelector('.nm').textContent = st.name || '';
     el.querySelector('.px').textContent = st.price != null ? num(st.price) : '—';
     const chEl = el.querySelector('.ch'); chEl.textContent = pct(ch); chEl.className = 'ch ' + (ch > 0 ? 'up' : ch < 0 ? 'down' : '');
-    el.querySelector('.cap').textContent = 'Kapitalizacja: ' + cap(capOf(st));
+    el.querySelector('.cap').textContent = isCrypto(s) ? 'Binance · zmiana w ciągu 24 h' : 'Kapitalizacja: ' + cap(capOf(st));
     el.querySelector('.err').textContent = st.quoteOk === false ? st.note : '';
     sparkline(el.querySelector('canvas'), st.hist, (ch ?? 0) >= 0 ? '#2fbf71' : '#ff5c5c');
     if (prevPrice != null && st.price !== prevPrice && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -364,9 +600,23 @@
     }
   }
 
+  const catOf = (s) => CAT_OF[s] || 'mine';
+  function renderTabs() {
+    const box = $('catTabs'); box.replaceChildren();
+    const tabs = [['all', 'Wszystkie'], ...CATS.map((c) => [c[0], c[1]])];
+    if (list.some((s) => catOf(s) === 'mine')) tabs.push(['mine', 'Moje dodane']);
+    if (!tabs.some((t) => t[0] === catFilter)) catFilter = 'all';
+    tabs.forEach(([id, label]) => {
+      const n = id === 'all' ? list.length : list.filter((s) => catOf(s) === id).length; if (!n) return;
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(id === catFilter)); b.textContent = label + ' (' + n + ')';
+      b.onclick = () => { catFilter = id; ls.set('ng_cat', id); renderTabs(); renderGrid(); };
+      box.appendChild(b);
+    });
+  }
   function renderGrid() {
     const g = $('grid'); const order = sortedList();
-    order.forEach((s) => { const el = cardEl(s); g.appendChild(el); renderCard(s); });
+    order.forEach((s) => { const el = cardEl(s); g.appendChild(el); el.style.display = catFilter === 'all' || catOf(s) === catFilter ? '' : 'none'; renderCard(s); });
     [...g.children].forEach((c) => { if (!list.includes(c.dataset.s)) c.remove(); });
   }
 
@@ -386,26 +636,342 @@
     $('testSummary').textContent = done ? `Działa ${ok} z ${list.length} spółek.` : 'Sprawdzam każdą spółkę…';
   }
 
-  function renderAll() { renderGrid(); renderHero(); renderTest(); }
+  function renderAll() { renderTabs(); renderGrid(); renderHero(); renderTest(); fillSymSelect(); renderDemo(); renderAcademy(); }
+
+  // ---------- konto demo ----------
+  const DEMO_START = 100000;
+  let demo = ls.get(LS.demo, null);
+  function newDemo(start) { return { start, cash: start, pos: {}, tx: [], eq: [[Date.now(), start]], created: Date.now() }; }
+  if (!demo) { demo = newDemo(DEMO_START); ls.set(LS.demo, demo); }
+  const saveDemo = () => ls.set(LS.demo, demo);
+  const usd = (v) => (v == null || !isFinite(v) ? '—' : fmtNum.format(v) + ' USD');
+  const qtyFmt = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 4 });
+
+  function demoValue() {
+    let inv = 0, complete = true;
+    for (const s in demo.pos) {
+      const p = demo.pos[s]; const px = S(s).price;
+      if (px != null) inv += p.qty * px; else { inv += p.qty * p.avg; complete = false; }
+    }
+    return { inv, total: demo.cash + inv, complete };
+  }
+
+  function snapshotEquity() {
+    const v = demoValue(); if (!v.complete) return;
+    const last = demo.eq[demo.eq.length - 1];
+    if (last && Date.now() - last[0] < 55000) last[1] = v.total; else demo.eq.push([Date.now(), v.total]);
+    if (demo.eq.length > 5000) demo.eq.splice(0, demo.eq.length - 5000);
+    saveDemo();
+  }
+
+  function tMsg(text, kind) { const m = $('tMsg'); m.textContent = text; m.className = 'msg ' + (kind || ''); }
+
+  const numIn = (id) => { const v = parseFloat(($(id).value || '').replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
+
+  function execTrade(side, s, qty, reason, note) {
+    const px = S(s).price; const value = qty * px;
+    if (side === 'buy') {
+      const p = demo.pos[s] || { qty: 0, avg: 0 };
+      p.avg = (p.qty * p.avg + value) / (p.qty + qty); p.qty += qty; demo.pos[s] = p; demo.cash -= value;
+    } else {
+      const p = demo.pos[s]; p.qty -= qty; demo.cash += value; if (p.qty < 1e-9) delete demo.pos[s];
+    }
+    demo.tx.unshift({ t: Date.now(), side, s, qty, px, reason: reason || '', note: note || '' });
+    if (demo.tx.length > 500) demo.tx.length = 500;
+    saveDemo(); snapshotEquity();
+    return value;
+  }
+
+  function trade(side) {
+    const s = $('tSym').value; const st = S(s); const px = st.price;
+    if (!s || px == null) { tMsg('Brak aktualnej ceny dla tej spółki – spróbuj za chwilę.', 'down'); return; }
+    let qty = numIn('tQty'); const amt = numIn('tAmt');
+    if (!qty && amt) qty = Math.floor((amt / px) * 10000) / 10000;
+    if (!qty) { tMsg('Wpisz liczbę akcji albo kwotę.', 'down'); return; }
+    if (side === 'buy' && qty * px > demo.cash + 1e-6) { tMsg('Za mało gotówki: potrzeba ' + usd(qty * px) + ', masz ' + usd(demo.cash) + '.', 'down'); return; }
+    if (side === 'sell' && (!demo.pos[s] || demo.pos[s].qty < qty - 1e-9)) { tMsg('Masz tylko ' + qtyFmt.format(demo.pos[s] ? demo.pos[s].qty : 0) + ' szt. ' + s + '.', 'down'); return; }
+    const why = $('tWhy').value.trim();
+    const value = execTrade(side, s, qty, side === 'buy' ? 'Kupno ręczne' : 'Sprzedaż ręczna', why);
+    let extra = '';
+    if (side === 'buy') {
+      const p = demo.pos[s]; const sl = numIn('rSL'), tp = numIn('rTP'), tr = numIn('rTR');
+      if (sl) p.sl = px * (1 - sl / 100); if (tp) p.tp = px * (1 + tp / 100); if (tr) { p.trail = tr; p.peak = Math.max(p.peak || 0, px); }
+      saveDemo();
+      const parts = []; if (sl) parts.push('stop loss ' + num(p.sl)); if (tp) parts.push('take profit ' + num(p.tp)); if (tr) parts.push('trailing ' + fmtNum.format(tr) + '%');
+      if (parts.length) extra = ' Zasady: ' + parts.join(', ') + '.';
+    }
+    tMsg((side === 'buy' ? 'Kupiono ' : 'Sprzedano ') + qtyFmt.format(qty) + ' szt. ' + s + ' po ' + usd(px) + ' (razem ' + usd(value) + ').' + extra, 'up');
+    ['tQty', 'tAmt', 'tWhy'].forEach((id) => { $(id).value = ''; });
+    renderDemo();
+  }
+
+  // Automatyczne zasady: sprawdzane przy każdej zmianie ceny posiadanej pozycji
+  function checkRules(s) {
+    const p = demo.pos[s]; const px = S(s).price; if (!p || px == null) return;
+    let reason = null;
+    if (p.trail) { if (px > (p.peak || 0)) { p.peak = px; saveDemo(); } if (px <= p.peak * (1 - p.trail / 100)) reason = 'Trailing stop ' + fmtNum.format(p.trail) + '% (szczyt ' + num(p.peak) + ')'; }
+    if (p.sl && px <= p.sl) reason = 'Stop loss (' + num(p.sl) + ')';
+    if (p.tp && px >= p.tp) reason = 'Take profit (' + num(p.tp) + ')';
+    if (!reason) return;
+    const qty = p.qty; const value = execTrade('sell', s, qty, reason, 'Automatycznie według zasady');
+    tMsg('⚡ ' + reason + ': sprzedano ' + qtyFmt.format(qty) + ' szt. ' + s + ' po ' + usd(px) + ' (' + usd(value) + ').', 'up');
+    renderDemo();
+  }
+  const checkAllRules = () => Object.keys(demo.pos).forEach(checkRules);
+
+  function calcSize() {
+    const s = $('tSym').value; const px = S(s).price; const sl = numIn('rSL'); const risk = numIn('rRisk');
+    if (px == null || !sl || !risk) { tMsg('Podaj stop loss (%) i ryzyko (% konta) – wtedy policzę liczbę akcji.', 'down'); return; }
+    const eq = demoValue().total; const riskUsd = eq * risk / 100; const perShare = px * sl / 100;
+    let qty = Math.floor((riskUsd / perShare) * 10000) / 10000;
+    const maxQty = Math.floor((demo.cash / px) * 10000) / 10000; let capped = '';
+    if (qty > maxQty) { qty = maxQty; capped = ' (ograniczone do dostępnej gotówki)'; }
+    $('tQty').value = String(qty); $('tAmt').value = '';
+    tMsg('Ryzykujesz ' + fmtNum.format(risk) + '% konta = ' + usd(riskUsd) + '. Przy stopie ' + fmtNum.format(sl) + '% tracisz ' + usd(perShare) + ' na akcji → ' + qtyFmt.format(qty) + ' szt. (' + usd(qty * px) + ')' + capped + '.', 'up');
+  }
+
+  function fillSymSelect() {
+    const sel = $('tSym'); const cur = sel.value || selected;
+    sel.replaceChildren(...list.slice().sort().map((s) => { const o = new Option(s + (S(s).name ? ' – ' + S(s).name : ''), s); return o; }));
+    if (list.includes(cur)) sel.value = cur;
+  }
+
+  function renderDemo() {
+    const v = demoValue(); const pnl = v.total - demo.start; const pnlPct = (pnl / demo.start) * 100;
+    $('dTotal').textContent = usd(v.total); $('dCash').textContent = usd(demo.cash);
+    $('dInv').textContent = usd(v.inv); $('dStart').textContent = usd(demo.start);
+    const pe = $('dPnl'); pe.textContent = (pnl >= 0 ? '+' : '') + usd(pnl) + ' (' + pct(pnlPct) + ')';
+    pe.className = pnl > 0 ? 'up' : pnl < 0 ? 'down' : '';
+    const pb = $('posBody'); pb.replaceChildren();
+    const syms = Object.keys(demo.pos);
+    if (!syms.length) {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.className = 'wait';
+      td.textContent = 'Nie masz jeszcze żadnych akcji. Wybierz spółkę powyżej, wpisz liczbę akcji albo kwotę i kliknij „Kup”.';
+      tr.appendChild(td); pb.appendChild(tr);
+    }
+    syms.sort().forEach((s) => {
+      const p = demo.pos[s]; const px = S(s).price; const val = px != null ? p.qty * px : null;
+      const gl = val != null ? val - p.qty * p.avg : null; const glp = gl != null ? (gl / (p.qty * p.avg)) * 100 : null;
+      const tr = document.createElement('tr');
+      const cells = [[s + (S(s).name ? ' – ' + S(s).name : ''), ''], [qtyFmt.format(p.qty), 'r'], [num(p.avg), 'r'], [num(px), 'r'], [usd(val), 'r'],
+        [gl == null ? '—' : (gl >= 0 ? '+' : '') + num(gl) + ' (' + pct(glp) + ')', 'r ' + (gl > 0 ? 'up' : gl < 0 ? 'down' : '')],
+        [[p.sl ? 'SL ' + num(p.sl) : '', p.tp ? 'TP ' + num(p.tp) : '', p.trail ? 'TS ' + fmtNum.format(p.trail) + '%' : ''].filter(Boolean).join(' · ') || 'brak', 'wait']];
+      cells.forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); });
+      pb.appendChild(tr);
+    });
+    const tb = $('txBody'); tb.replaceChildren();
+    demo.tx.slice(0, 100).forEach((x) => {
+      const tr = document.createElement('tr');
+      [[new Date(x.t).toLocaleString('pl-PL'), ''], [x.side === 'buy' ? 'Kupno' : 'Sprzedaż', x.side === 'buy' ? 'up' : 'down'], [x.s, ''],
+       [qtyFmt.format(x.qty), 'r'], [num(x.px), 'r'], [num(x.qty * x.px), 'r'], [[x.reason, x.note].filter(Boolean).join(' – '), 'wait']]
+        .forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    eqChart();
+  }
+
+  function eqChart() {
+    const cv = $('eqChart'); const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    const dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr); c.clearRect(0, 0, w, h);
+    c.font = '12px "Segoe UI", system-ui, sans-serif';
+    const pts = demo.eq;
+    if (pts.length < 2) { c.fillStyle = '#8b98a8'; c.fillText('Wykres pojawi się, gdy konto będzie otwarte przez kilka minut.', 8, h / 2); return; }
+    const vs = pts.map((p) => p[1]); let lo = Math.min(...vs, demo.start), hi = Math.max(...vs, demo.start);
+    const pad = (hi - lo) * 0.1 || demo.start * 0.01; lo -= pad; hi += pad;
+    const L = Math.max(c.measureText(num(hi)).width, c.measureText(num(lo)).width) + 10, R = w - 8, T = 8, B = h - 22;
+    const t0 = pts[0][0], t1 = pts[pts.length - 1][0], ts = t1 - t0 || 1;
+    const X = (t) => L + ((t - t0) / ts) * (R - L), Y = (v) => B - ((v - lo) / (hi - lo)) * (B - T);
+    c.strokeStyle = '#2a3340'; c.fillStyle = '#8b98a8'; c.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) { const v = lo + ((hi - lo) * i) / 3; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.fillText(num(v), 2, Y(v) + 4); }
+    const d0 = new Date(t0).toLocaleDateString('pl-PL'), d1 = new Date(t1).toLocaleString('pl-PL');
+    c.fillText(d0, L, h - 5); c.fillText(d1, R - c.measureText(d1).width, h - 5);
+    c.setLineDash([4, 4]); c.strokeStyle = '#8b98a8'; c.beginPath(); c.moveTo(L, Y(demo.start)); c.lineTo(R, Y(demo.start)); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = vs[vs.length - 1] >= demo.start ? '#2fbf71' : '#ff5c5c'; c.lineWidth = 2; c.beginPath();
+    pts.forEach(([t, v], i) => (i ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)))); c.stroke();
+  }
+
+  let demoTimer = null;
+  function demoTick() { if (!demoTimer) demoTimer = setTimeout(() => { demoTimer = null; renderDemo(); }, 1000); }
+
+  // ---------- widoki ----------
+  function setView(v) {
+    view = v; ls.set('ng_view', v);
+    document.querySelectorAll('[data-view]').forEach((el) => {
+      if (el.tagName === 'BUTTON') el.setAttribute('aria-selected', String(el.dataset.view === v));
+      else el.classList.toggle('viewoff', el.dataset.view !== v);
+    });
+    if (v === 'rynek') { renderGrid(); bigChart(); }
+    if (v === 'demo') renderDemo();
+    if (v === 'akademia') { renderAcademy(); drawGauge(true); }
+  }
+
+  // ---------- termometr rynku ----------
+  const MARKET_CATS = CATS.filter((c) => c[0] !== 'raw');
+  function thermo() {
+    const stocks = list.filter((x) => !isCrypto(x) && x !== 'SLV' && S(x).price != null && S(x).pc);
+    if (stocks.length < 5) return null;
+    const ch = stocks.map((x) => chgOf(S(x)));
+    const up = ch.filter((v) => v > 0).length; const breadth = (up / ch.length) * 100;
+    const avg = ch.reduce((a, b) => a + b, 0) / ch.length;
+    const g = S('ZŁOTO'); const gold = g.price != null && g.pc ? chgOf(g) : 0;
+    const rel = Math.max(0, Math.min(100, 50 + 10 * (avg - gold)));
+    const score = 0.6 * breadth + 0.4 * rel;
+    const cats = MARKET_CATS.map(([id, label, syms]) => {
+      const v = syms.filter((x) => list.includes(x) && S(x).price != null && S(x).pc).map((x) => chgOf(S(x)));
+      return [label, v.length ? v.reduce((a, b) => a + b, 0) / v.length : null];
+    });
+    const extra = [['Złoto', g.price != null && g.pc ? gold : null], ['Bitcoin', S('BTC').price != null && S('BTC').pc ? chgOf(S('BTC')) : null]];
+    return { score, breadth, up, n: ch.length, avg, gold, cats: cats.concat(extra) };
+  }
+  const thermoLabel = (sc) => (sc < 35 ? ['Ostrożność – ucieczka do bezpieczeństwa', 'safe', '#ff5c5c'] : sc > 65 ? ['Apetyt na ryzyko', 'risk', '#2fbf71'] : ['Neutralnie', 'neutral', '#f0a83a']);
+  let gaugeShown = 0, gaugeTarget = 50, gaugeAnim = null;
+  function drawGauge(instant) {
+    const cv = $('gauge'); if (!cv || !cv.clientWidth) return;
+    const step = () => {
+      gaugeShown += (gaugeTarget - gaugeShown) * 0.12; if (Math.abs(gaugeTarget - gaugeShown) < 0.2) gaugeShown = gaugeTarget;
+      const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1; cv.width = w * dpr; cv.height = h * dpr;
+      const c = cv.getContext('2d'); c.scale(dpr, dpr);
+      const cx = w / 2, cy = h - 14, r = Math.min(w / 2 - 14, h - 30);
+      const grd = c.createLinearGradient(cx - r, 0, cx + r, 0); grd.addColorStop(0, '#ff5c5c'); grd.addColorStop(0.5, '#f0a83a'); grd.addColorStop(1, '#2fbf71');
+      c.lineCap = 'round'; c.lineWidth = 18; c.strokeStyle = '#1c232d'; c.beginPath(); c.arc(cx, cy, r, Math.PI, 2 * Math.PI); c.stroke();
+      c.strokeStyle = grd; c.shadowColor = 'rgba(240,168,58,.45)'; c.shadowBlur = 16;
+      c.beginPath(); c.arc(cx, cy, r, Math.PI, Math.PI + Math.PI * (gaugeShown / 100)); c.stroke(); c.shadowBlur = 0;
+      const a = Math.PI + Math.PI * (gaugeShown / 100);
+      c.strokeStyle = '#e6edf3'; c.lineWidth = 4; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * (r - 24), cy + Math.sin(a) * (r - 24)); c.stroke();
+      c.fillStyle = '#e6edf3'; c.beginPath(); c.arc(cx, cy, 8, 0, 2 * Math.PI); c.fill();
+      c.font = '700 30px "Segoe UI", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(Math.round(gaugeShown), cx, cy - 26);
+      c.font = '12px "Segoe UI", system-ui, sans-serif'; c.fillStyle = '#8b98a8'; c.fillText('0', cx - r, cy + 14); c.fillText('100', cx + r, cy + 14);
+      if (gaugeShown !== gaugeTarget && !instant) gaugeAnim = requestAnimationFrame(step); else gaugeAnim = null;
+    };
+    if (instant && gaugeAnim) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { gaugeShown = gaugeTarget; instant = true; }
+    if (gaugeAnim) cancelAnimationFrame(gaugeAnim);
+    step();
+  }
+  function renderThermo() {
+    const t = thermo();
+    if (!t) { $('gLabel').textContent = 'Czekam na dane…'; $('gExplain').textContent = ''; return; }
+    const [label, , color] = thermoLabel(t.score);
+    const was = gaugeTarget; gaugeTarget = t.score; if (Math.abs(was - t.score) > 0.5 || !gaugeShown) drawGauge(false);
+    $('gLabel').textContent = label; $('gLabel').style.color = color;
+    $('gExplain').textContent = 'Dziś rośnie ' + t.up + ' z ' + t.n + ' spółek (' + fmtNum.format(t.breadth) + '%). Średnia zmiana akcji: ' + pct(t.avg) + ', złoto: ' + pct(t.gold) + '.';
+    const box = $('catBars'); box.replaceChildren();
+    t.cats.forEach(([label, v]) => {
+      const row = document.createElement('div'); row.className = 'barrow';
+      const a = document.createElement('span'); a.textContent = label;
+      const tr = document.createElement('div'); tr.className = 'bartrack'; const i = document.createElement('i');
+      const wpct = v == null ? 0 : Math.min(50, Math.abs(v) * 10);
+      i.style.background = v >= 0 ? 'var(--up)' : 'var(--down)'; i.style.left = v >= 0 ? '50%' : (50 - wpct) + '%'; i.style.width = wpct + '%';
+      tr.appendChild(i);
+      const b = document.createElement('span'); b.className = 'r ' + (v > 0 ? 'up' : v < 0 ? 'down' : ''); b.textContent = pct(v); b.style.textAlign = 'right';
+      row.append(a, tr, b); box.appendChild(row);
+    });
+  }
+
+  // ---------- ćwiczenie: ocena sytuacji ----------
+  let exLog = ls.get('ng_ex', []);
+  const VIEW_TXT = { risk: 'Apetyt na ryzyko', neutral: 'Neutralnie', safe: 'Ucieczka do bezpieczeństwa' };
+  function saveExercise() {
+    const sym = $('exSym').value; const st = S(sym);
+    if (!sym || st.price == null) { exMsg('Brak ceny dla wybranej pozycji – spróbuj za chwilę.', 'down'); return; }
+    const why = $('exWhy').value.trim();
+    if (why.length < 15) { exMsg('Napisz krótkie uzasadnienie (min. kilka słów) – to najważniejsza część ćwiczenia.', 'down'); return; }
+    const t = thermo();
+    exLog.unshift({ t: Date.now(), view: $('exView').value, sym, dir: $('exDir').value, h: +$('exH').value, p0: st.price, why, score: t ? Math.round(t.score) : null });
+    if (exLog.length > 300) exLog.length = 300;
+    ls.set('ng_ex', exLog); $('exWhy').value = '';
+    exMsg('Zapisano. Sprawdzę wynik za ' + $('exH').value + ' dni.', 'up'); renderExercise();
+  }
+  function exMsg(text, kind) { const m = $('exMsg'); m.textContent = text; m.className = 'msg ' + (kind || ''); }
+  function renderExercise() {
+    const sel = $('exSym'); const cur = sel.value || 'ANT';
+    sel.replaceChildren(...list.slice().sort().map((x) => new Option(x + (S(x).name ? ' – ' + S(x).name : ''), x)));
+    if (list.includes(cur)) sel.value = cur;
+    const tb = $('exBody'); tb.replaceChildren(); let done = 0, hit = 0;
+    if (!exLog.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.className = 'wait'; td.textContent = 'Brak ocen. Zapisz pierwszą – po kilku dniach zobaczysz, jak trafne są Twoje prognozy.'; tr.appendChild(td); tb.appendChild(tr); }
+    exLog.forEach((e) => {
+      const px = S(e.sym).price; const ch = px != null ? ((px - e.p0) / e.p0) * 100 : null;
+      const due = Date.now() - e.t >= e.h * 86400000;
+      let res = 'czeka (' + Math.max(0, Math.ceil((e.t + e.h * 86400000 - Date.now()) / 86400000)) + ' d.)', cls = 'wait';
+      if (due && ch != null) { done++; const ok = e.dir === 'up' ? ch > 0 : ch < 0; if (ok) hit++; res = ok ? '✓ trafiona' : '✗ nietrafiona'; cls = ok ? 'up' : 'down'; }
+      const tr = document.createElement('tr');
+      [[new Date(e.t).toLocaleString('pl-PL'), ''], [VIEW_TXT[e.view] + (e.score != null ? ' (termometr ' + e.score + ')' : ''), ''], [e.sym + ' ' + (e.dir === 'up' ? '↑' : '↓') + ' w ' + e.h + ' d.', ''],
+       [num(e.p0), 'r'], [pct(ch), 'r ' + (ch > 0 ? 'up' : ch < 0 ? 'down' : '')], [res, cls], [e.why, 'wait']]
+        .forEach(([t, c]) => { const td = document.createElement('td'); td.textContent = t; td.className = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    $('exStats').textContent = done ? 'Sprawdzone prognozy: ' + done + ', trafione: ' + hit + ' (' + fmtNum.format((hit / done) * 100) + '%). Pamiętaj: 50% to wynik rzutu monetą – liczy się dopiero wiele prób.' : 'Wyniki pojawią się, gdy minie czas pierwszych prognoz.';
+  }
+
+  // ---------- lekcje ----------
+  let learn = ls.get('ng_learn', {});
+  const LESSONS = window.NG_LESSONS || [];
+  function renderLessons() {
+    const box = $('lessons'); if (box.dataset.built === String(LESSONS.length)) { updateProgress(); return; }
+    box.dataset.built = String(LESSONS.length); box.replaceChildren();
+    LESSONS.forEach((L, li) => {
+      const d = document.createElement('details'); d.className = 'lesson'; d.id = 'lekcja-' + (li + 1);
+      const sm = document.createElement('summary'); const t = document.createElement('span'); t.textContent = (li + 1) + '. ' + L.title;
+      const badge = document.createElement('span'); badge.className = 'done-badge'; sm.append(t, badge); d.appendChild(sm);
+      const body = document.createElement('div'); body.className = 'body';
+      L.paras.forEach((para) => { const pEl = document.createElement('p'); pEl.textContent = para; body.appendChild(pEl); });
+      if (L.points) { const ul = document.createElement('ul'); L.points.forEach((x) => { const li2 = document.createElement('li'); li2.textContent = x; ul.appendChild(li2); }); body.appendChild(ul); }
+      if (L.task) { const pt = document.createElement('p'); pt.className = 'warnbox'; pt.textContent = '🛠️ Zadanie: ' + L.task; body.appendChild(pt); }
+      if (L.src) { const ps = document.createElement('p'); ps.className = 'src'; ps.textContent = 'Źródła: ' + L.src; body.appendChild(ps); }
+      const qz = document.createElement('div'); qz.className = 'quiz';
+      L.quiz.forEach((q, qi) => {
+        const qe = document.createElement('div'); qe.className = 'q'; qe.textContent = (qi + 1) + '. ' + q.q; qz.appendChild(qe);
+        const fb = document.createElement('p'); fb.className = 'hint';
+        const order = q.a.map((_, i) => i).sort(() => Math.random() - 0.5);
+        order.forEach((oi) => { const opt = q.a[oi];
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = opt;
+          b.onclick = () => {
+            [...b.parentNode.querySelectorAll('button.opt[data-q="' + qi + '"]')].forEach((x) => x.classList.remove('good', 'bad'));
+            const ok = oi === q.c; b.classList.add(ok ? 'good' : 'bad'); fb.textContent = (ok ? '✓ Dobrze. ' : '✗ Nie tym razem. ') + q.e;
+            const key = 'L' + li; learn[key] = learn[key] || {}; learn[key][qi] = ok; ls.set('ng_learn', learn); updateProgress();
+          };
+          b.dataset.q = qi; qz.appendChild(b);
+        });
+        qz.appendChild(fb);
+      });
+      body.appendChild(qz); d.appendChild(body); box.appendChild(d);
+    });
+    updateProgress();
+  }
+  function updateProgress() {
+    let done = 0;
+    LESSONS.forEach((L, li) => {
+      const r = learn['L' + li] || {}; const all = L.quiz.every((_, qi) => r[qi] === true);
+      if (all) done++;
+      const b = document.querySelector('#lekcja-' + (li + 1) + ' .done-badge'); if (b) b.textContent = all ? '✓ zaliczona' : '';
+    });
+    $('lProg').style.width = (LESSONS.length ? (done / LESSONS.length) * 100 : 0) + '%';
+    $('lProgTxt').textContent = 'Zaliczone lekcje: ' + done + ' z ' + LESSONS.length + ' (lekcja jest zaliczona, gdy odpowiesz poprawnie na wszystkie pytania).';
+  }
+  function renderAcademy() { if (view !== 'akademia') return; renderThermo(); renderExercise(); renderLessons(); }
 
   // ---------- akcje ----------
   async function start() {
     $('keyPanel').classList.add('hidden');
-    ['heroPanel', 'gridSection', 'testPanel', 'tools'].forEach((id) => $(id).classList.remove('hidden'));
+    ['mainNav', 'heroPanel', 'demoPanel', 'gridSection', 'testPanel', 'tools', 'academyPanel', 'thermoPanel', 'exercisePanel', 'lessonsPanel'].forEach((id) => $(id).classList.remove('hidden'));
+    setView(view);
     setStatus('', 'Łączę…');
     list.forEach((s) => S(s));
     renderAll();
-    try { await loadAll(true); }
+    try { await loadAll(false); }
     catch (e) { setStatus('off', e.message); $('keyPanel').classList.remove('hidden'); renderTest(); return; }
-    connectWS();
+    connectWS(); connectBinance();
+    (async () => { for (const s of list) { await loadProfile(s); renderCard(s); if (s === selected) renderHero(); } renderAll(); })().catch(() => {});
     clearInterval(pollTimer);
-    pollTimer = setInterval(() => loadAll(false).catch(() => {}), 60000);
+    checkAllRules(); snapshotEquity(); renderDemo();
+    pollTimer = setInterval(() => loadAll(false).then(() => { checkAllRules(); snapshotEquity(); renderDemo(); }).catch(() => {}), 60000);
   }
 
   async function addSymbol() {
     const s = $('addInput').value.trim().toUpperCase();
     if (!s || list.includes(s)) return;
-    if (list.length >= 50) { alert('Darmowy plan Finnhub pozwala na maksymalnie 50 spółek na żywo.'); return; }
+    if (list.filter((x) => !isCrypto(x)).length >= 50) { alert('Darmowy plan Finnhub pozwala na maksymalnie 50 spółek na żywo.'); return; }
     list.push(s); ls.set(LS.list, list); $('addInput').value = '';
     S(s); renderAll();
     await loadQuote(s); await loadProfile(s, true);
@@ -415,7 +981,8 @@
 
   function removeSymbol(s) {
     list = list.filter((x) => x !== s); ls.set(LS.list, list);
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'unsubscribe', symbol: s }));
+    if (isCrypto(s)) connectBinance();
+    else if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'unsubscribe', symbol: s }));
     if (selected === s) { selected = list[0]; ls.set(LS.sel, selected); }
     renderAll();
   }
@@ -427,10 +994,22 @@
   $('toggleTest').onclick = () => $('testPanel').classList.toggle('hidden');
   $('resetList').onclick = () => { list = DEFAULT.slice(); ls.set(LS.list, list); location.reload(); };
   $('addBtn').onclick = addSymbol;
+  $('tBuy').onclick = () => trade('buy');
+  $('rCalc').onclick = calcSize;
+  $('exSave').onclick = saveExercise;
+  document.querySelectorAll('#mainNav button').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
+  $('tSell').onclick = () => trade('sell');
+  $('tQty').addEventListener('input', () => { if ($('tQty').value) $('tAmt').value = ''; });
+  $('tAmt').addEventListener('input', () => { if ($('tAmt').value) $('tQty').value = ''; });
+  $('dReset').onclick = () => {
+    const v = parseFloat(($('dNewStart').value || '').replace(',', '.')); const start = v >= 100 ? v : DEMO_START;
+    if (!window.confirm('Skasować konto demo i zacząć od nowa z kapitałem ' + usd(start) + '?')) return;
+    demo = newDemo(start); saveDemo(); tMsg('Nowe konto demo: ' + usd(start) + ' gotówki.', 'up'); renderDemo();
+  };
   $('addInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') addSymbol(); });
   $('sortSel').value = sortBy;
   $('sortSel').onchange = () => { sortBy = $('sortSel').value; ls.set(LS.sort, sortBy); renderGrid(); };
-  window.addEventListener('resize', () => { renderGrid(); bigChart(); });
+  window.addEventListener('resize', () => { renderGrid(); bigChart(); eqChart(); drawGauge(true); });
 
   if (!list.includes(selected)) selected = list[0];
   if (key) start(); else setStatus('', 'Wpisz klucz API, aby zacząć');
